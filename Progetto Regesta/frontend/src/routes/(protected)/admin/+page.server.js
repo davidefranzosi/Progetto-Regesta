@@ -1,103 +1,127 @@
-import { redirect, fail } from '@sveltejs/kit';
+import { fail, redirect } from '@sveltejs/kit';
 
 /** @type {import('./$types').PageServerLoad} */
-export async function load({ fetch, url }) {
-	// Questo `load` ora ha solo il compito di caricare i dati
-	try {
-		const response = await fetch('http://localhost:3000/api/computers');
-		if (!response.ok) {
-			throw new Error(`Errore HTTP: ${response.status}`);
-		}
-		const computers = await response.json();
+export async function load({ cookies }) {
+    const token = cookies.get('session');
+    // Se non c'è il token, la guardia generale ci reindirizza, ma questo è un ulteriore controllo.
+    if (!token) throw redirect(303, '/login');
 
-		// Legge i messaggi di successo/errore dall'URL per il pattern Post/Redirect/Get
-		const successMessage = url.searchParams.get('success');
-		const errorMessage = url.searchParams.get('error');
+    try {
+        const response = await fetch('http://localhost:3000/api/computers', {
+            headers: {
+                // CORREZIONE: Aggiunto il token di autenticazione
+                'Authorization': `Bearer ${token}`
+            }
+        });
+        if (!response.ok) throw new Error(`Errore HTTP: ${response.status}`);
+        
+        const computers = await response.json();
+        return { computers };
 
-		return {
-			computers,
-			success: successMessage,
-			error: errorMessage
-		};
-	} catch (err) {
-		console.error("Errore nel caricare i dati dei computer:", err);
-		return { computers: [], error: "Impossibile caricare i dati dal server." };
-	}
+    } catch (err) {
+        return { computers: [], error: `Impossibile caricare i dati: ${err.message}` };
+    }
 }
 
 /** @type {import('./$types').Actions} */
 export const actions = {
-	// --- AZIONE CREATE ---
-	create: async ({ request }) => {
-		const formData = await request.formData();
+    create: async ({ request, cookies }) => {
+        const token = cookies.get('session');
+        const data = await request.formData();
+        
+        const computerData = {
+            type: data.get('type'),
+            brand: data.get('brand'),
+            model: data.get('model'),
+            price: Number(data.get('price')),
+            quantity: Number(data.get('quantity')),
+            specs: {
+                cpu: data.get('cpu'),
+                ramGB: Number(data.get('ramGB')),
+                storageGB: Number(data.get('storageGB')),
+            }
+        };
 
-		// Estrae tutti i dati dal form
-		const data = {
-			type: formData.get('type'),
-			brand: formData.get('brand'),
-			model: formData.get('model'),
-			specs: {
-				cpu: formData.get('cpu'),
-				ramGB: formData.get('ramGB'),
-				storageGB: formData.get('storageGB')
-			},
-			// --- QUESTA È LA CORREZIONE ---
-			// Legge 'price' e 'quantity' dal form e li converte in numeri.
-			// Se sono vuoti o non validi, li imposta a 0.
-			price: Number(formData.get('price')) || 0,
-			quantity: Number(formData.get('quantity')) || 0
-		};
+        try {
+            const response = await fetch('http://localhost:3000/api/computers', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    // CORREZIONE: Aggiunto il token di autenticazione
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(computerData)
+            });
 
-		// Validazione di base
-		if (!data.brand || !data.model || !data.type) {
-			return fail(400, { error: 'Marca, modello e tipo sono obbligatori.' });
-		}
+            if (!response.ok) {
+                const result = await response.json();
+                return fail(response.status, { createError: true, message: result.message || 'Errore nella creazione' });
+            }
+        } catch (err) {
+            return fail(500, { createError: true, message: 'Impossibile contattare il server' });
+        }
+        // Se l'operazione ha successo, non c'è bisogno di un redirect perché SvelteKit invalida i dati e aggiorna la UI
+    },
+    delete: async ({ request, cookies }) => {
+        const token = cookies.get('session');
+        const data = await request.formData();
+        const id = data.get('id');
 
-		try {
-			const response = await fetch('http://localhost:3000/api/computers', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify(data)
-			});
+        if (!id) {
+            return fail(400, { deleteError: true, message: 'ID mancante' });
+        }
+        try {
+            const response = await fetch(`http://localhost:3000/api/computers/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    // CORREZIONE: Aggiunto il token di autenticazione
+                    'Authorization': `Bearer ${token}`
+                }
+            });
 
-			if (!response.ok) {
-				const errorData = await response.json();
-				throw new Error(errorData.message || 'Errore del server API.');
-			}
-			
-		} catch (err) {
-			console.error("Errore durante l'invio al backend:", err);
-			throw redirect(303, `/admin?error=${encodeURIComponent(err.message)}`);
-		}
+            if (!response.ok) {
+                const result = await response.json().catch(() => ({ message: 'Errore sconosciuto dal backend' }));
+                return fail(response.status, { deleteError: true, message: result.message || 'Errore durante la cancellazione' });
+            }
+        } catch (err) {
+            return fail(500, { deleteError: true, message: 'Impossibile contattare il server' });
+        }
+    },
+    edit: async ({ request, cookies }) => {
+        const token = cookies.get('session');
+        const data = await request.formData();
+        const id = data.get('id');
+        
+        const computerData = {
+            type: data.get('type'),
+            brand: data.get('brand'),
+            model: data.get('model'),
+            price: Number(data.get('price')),
+            quantity: Number(data.get('quantity')),
+            specs: {
+                cpu: data.get('cpu'),
+                ramGB: Number(data.get('ramGB')),
+                storageGB: Number(data.get('storageGB')),
+            }
+        };
 
-		// Se tutto va a buon fine, reindirizza con un messaggio di successo
-		throw redirect(303, '/admin?success=Computer aggiunto con successo!');
-	},
-
-	// --- AZIONE DELETE ---
-	delete: async ({ request }) => {
-		const formData = await request.formData();
-		const id = formData.get('id');
-
-		if (!id) {
-			return fail(400, { deleteError: 'ID del computer mancante.' });
-		}
-
-		try {
-			const response = await fetch(`http://localhost:3000/api/computers/${id}`, {
-				method: 'DELETE'
-			});
-
-			if (!response.ok) {
-				const errorData = await response.json();
-				throw new Error(errorData.message || 'Errore del server API.');
-			}
-		} catch (err) {
-			console.error("Errore durante l'eliminazione:", err);
-			throw redirect(303, `/admin?error=${encodeURIComponent(err.message)}`);
-		}
-		
-		throw redirect(303, '/admin?success=Computer eliminato con successo!');
-	}
+        try {
+            const response = await fetch(`http://localhost:3000/api/computers/${id}`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    // CORREZIONE: Aggiunto il token di autenticazione
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(computerData)
+            });
+            if (!response.ok) {
+                const result = await response.json();
+                return fail(response.status, { editError: true, message: result.message });
+            }
+        } catch (err) {
+            return fail(500, { editError: true, message: 'Impossibile contattare il server' });
+        }
+    }
 };
 

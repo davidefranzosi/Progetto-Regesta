@@ -1,6 +1,5 @@
 const mongoose = require('mongoose');
 
-// Sotto-schema per le specifiche tecniche
 const specsSchema = new mongoose.Schema({
   cpu: {
     type: String,
@@ -14,7 +13,7 @@ const specsSchema = new mongoose.Schema({
     type: Number,
     min: 0
   }
-}, { _id: false }); // _id: false evita che Mongoose crei un ID per il sotto-documento
+}, { _id: false });
 
 const computerSchema = new mongoose.Schema({
   type: {
@@ -34,7 +33,7 @@ const computerSchema = new mongoose.Schema({
   },
   specs: {
     type: specsSchema,
-    default: () => ({}) // Assicura che specs sia sempre un oggetto
+    default: () => ({})
   },
   price: {
     type: Number,
@@ -49,7 +48,7 @@ const computerSchema = new mongoose.Schema({
     default: 0
   }
 }, {
-  // Aggiunge automaticamente i campi createdAt e updatedAt
+
   timestamps: true 
 });
 

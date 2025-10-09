@@ -1,78 +1,108 @@
-import 'dotenv/config';
-import express from 'express';
-import mongoose from 'mongoose';
-import cors from 'cors';
-import Computer from './models/Computer.js';
-import User from './models/User.js';
-import authRoutes from './routes/auth.js';
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+const jwt = require('jsonwebtoken');
+require('dotenv').config();
+
+const authRoutes = require('./routes/auth');
+const Computer = require('./models/Computer');
+const User = require('./models/User');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware
+// --- MIDDLEWARE ESSENZIALI ---
 app.use(cors());
 app.use(express.json());
 
-// Connessione al Database
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log('✅ Connesso a MongoDB!'))
-  .catch((err) => console.error('❌ Errore di connessione a MongoDB:', err));
+// --- MIDDLEWARE DI AUTENTICAZIONE ---
+const authMiddleware = (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
 
-// API Routes
+    if (token == null) {
+        return res.status(401).json({ message: 'Accesso non autorizzato: token mancante' });
+    }
+
+    jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
+        if (err) {
+            return res.status(403).json({ message: 'Accesso negato: token non valido' });
+        }
+        req.user = decoded.user;
+        next();
+    });
+};
+--
 app.use('/api/auth', authRoutes);
 
-// --- API per i Computer ---
 
-// GET tutti i computer
-app.get('/api/computers', async (req, res) => {
+app.get('/api/users/me', authMiddleware, async (req, res) => {
+    console.log("BACKEND: Ricevuta richiesta per il profilo utente con ID:", req.user.id);
+    try {
+        const user = await User.findById(req.user.id).select('-password');
+        if (!user) {
+            return res.status(404).json({ message: 'Utente non trovato' });
+        }
+        res.json(user);
+    } catch (err) {
+        console.error("BACKEND ERRORE in /api/users/me:", err.message);
+        res.status(500).json({ message: 'Errore del server nel recuperare il profilo' });
+    }
+});
+
+
+app.get('/api/computers', authMiddleware, async (req, res) => {
     try {
         const computers = await Computer.find();
         res.json(computers);
     } catch (err) {
-        res.status(500).json({ message: 'Errore nel recuperare i computer' });
+        res.status(500).json({ message: 'Errore del server nel recuperare i computer' });
     }
 });
 
-// POST un nuovo computer
-app.post('/api/computers', async (req, res) => {
-    console.log("Dati ricevuti dal frontend per la creazione:", req.body);
-    const newComputer = new Computer(req.body);
+app.post('/api/computers', authMiddleware, async (req, res) => {
     try {
-        const savedComputer = await newComputer.save();
-        res.status(201).json(savedComputer);
+        const newComputer = new Computer(req.body);
+        await newComputer.save();
+        res.status(201).json(newComputer);
     } catch (err) {
-        console.error("!!! ERRORE DURANTE IL SALVATAGGIO:", err);
-        res.status(400).json({ message: 'Errore nella creazione del computer', error: err.message });
+        res.status(400).json({ message: err.message });
     }
 });
 
-// PATCH (aggiorna) un computer
-app.patch('/api/computers/:id', async (req, res) => {
+app.delete('/api/computers/:id', authMiddleware, async (req, res) => {
     try {
-        const updatedComputer = await Computer.findByIdAndUpdate(
-            req.params.id,
-            { $set: req.body },
-            { new: true }
-        );
-        res.json(updatedComputer);
-    } catch (err) {
-        res.status(400).json({ message: 'Errore nell\'aggiornamento del computer' });
-    }
-});
-
-// DELETE un computer
-app.delete('/api/computers/:id', async (req, res) => {
-    try {
-        await Computer.findByIdAndDelete(req.params.id);
+        const computer = await Computer.findByIdAndDelete(req.params.id);
+        if (!computer) {
+            return res.status(404).json({ message: 'Computer non trovato' });
+        }
         res.json({ message: 'Computer eliminato con successo' });
     } catch (err) {
-        res.status(500).json({ message: 'Errore nell\'eliminazione del computer' });
+        res.status(500).json({ message: 'Errore del server durante l\'eliminazione' });
+    }
+});
+
+app.patch('/api/computers/:id', authMiddleware, async (req, res) => {
+    try {
+        const computer = await Computer.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+        if (!computer) {
+            return res.status(404).json({ message: 'Computer non trovato' });
+        }
+        res.json(computer);
+    } catch (err) {
+        res.status(400).json({ message: err.message });
     }
 });
 
 
-// Avvio del server
-app.listen(PORT, () => {
-    console.log(`🚀 Server backend in ascolto sulla porta ${PORT}`);
-});
+mongoose.connect(process.env.MONGO_URI)
+    .then(() => {
+        console.log('✅ Connesso a MongoDB!');
+        app.listen(PORT, () => {
+            console.log(`🚀 Server backend in ascolto sulla porta ${PORT}`);
+        });
+    })
+    .catch(err => {
+        console.error('❌ Errore di connessione a MongoDB:', err);
+    });
 

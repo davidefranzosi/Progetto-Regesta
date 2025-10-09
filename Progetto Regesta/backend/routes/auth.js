@@ -1,59 +1,60 @@
 const express = require('express');
-const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const router = express.Router();
 
-// È una buona pratica mettere il segreto nelle variabili d'ambiente
-const JWT_SECRET = process.env.JWT_SECRET || 'il-tuo-segreto-jwt-super-sicuro';
-
-// POST /api/auth/register
 router.post('/register', async (req, res) => {
-  const { username, password, adminSecret } = req.body;
+    try {
+        const { username, email, password, company, companyIdentifier, adminSecret } = req.body;
 
-  if (!username || !password) {
-    return res.status(400).json({ message: 'Username e password sono obbligatori.' });
-  }
+        if (!username || !email || !password) {
+            return res.status(400).json({ message: 'Username, email e password sono obbligatori.' });
+        }
 
-  try {
-    const existingUser = await User.findOne({ username });
-    if (existingUser) {
-      return res.status(400).json({ message: 'Username già esistente.' });
+        const existingUser = await User.findOne({ $or: [{ username }, { email }] });
+        if (existingUser) {
+            return res.status(400).json({ message: 'Username o email già in uso.' });
+        }
+
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
+
+        let role = 'user';
+        if (adminSecret === 'REGISTRA_ADMIN_SECRET') { // Usa una variabile d'ambiente in produzione!
+            role = 'admin';
+        }
+
+        const newUser = new User({
+            username,
+            email,
+            password: hashedPassword,
+            role,
+            company,
+            companyIdentifier
+        });
+
+        await newUser.save();
+
+        res.status(201).json({ message: 'Utente registrato con successo.' });
+    } catch (error) {
+        console.error("Errore durante la registrazione:", error);
+        res.status(500).json({ message: "Errore del server durante la registrazione." });
     }
-
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
-
-    let userRole = 'user';
-    // Semplice logica per creare un admin tramite una "chiave segreta"
-    if (adminSecret === 'REGISTRA_ADMIN_SECRET') {
-        userRole = 'admin';
-    }
-
-    const newUser = new User({
-      username,
-      password: hashedPassword,
-      role: userRole
-    });
-
-    await newUser.save();
-    res.status(201).json({ message: 'Utente registrato con successo.' });
-
-  } catch (err) {
-    console.error("Errore durante la registrazione:", err);
-    res.status(500).json({ message: 'Errore del server durante la registrazione' });
-  }
 });
 
-// POST /api/auth/login
 router.post('/login', async (req, res) => {
-    const { username, password } = req.body;
-    if (!username || !password) {
-        return res.status(400).json({ message: 'Username e password sono obbligatori.' });
-    }
-
     try {
-        const user = await User.findOne({ username });
+        const { username, password } = req.body;
+
+        if (!username || !password) {
+            return res.status(400).json({ message: 'Username/email e password sono obbligatori.' });
+        }
+        
+        const user = await User.findOne({ 
+            $or: [{ username: username }, { email: username }] 
+        });
+
         if (!user) {
             return res.status(400).json({ message: 'Credenziali non valide.' });
         }
@@ -71,15 +72,21 @@ router.post('/login', async (req, res) => {
             }
         };
 
-        const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '1d' });
-
-        res.json({ token });
-
-    } catch (err) {
-        console.error("Errore durante il login:", err);
-        res.status(500).json({ message: 'Errore del server durante il login' });
+        jwt.sign(
+            payload,
+            process.env.JWT_SECRET,
+            { expiresIn: '7d' },
+            (err, token) => {
+                if (err) throw err;
+                res.json({ token });
+            }
+        );
+    } catch (error) {
+        console.error("Errore durante il login:", error);
+        res.status(500).json({ message: "Errore del server durante il login." });
     }
 });
+
 
 module.exports = router;
 

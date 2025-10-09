@@ -1,70 +1,59 @@
-<script>
-    /** @type {import('./$types').PageData} */
-    export let data;
-</script>
+
 
 <svelte:head>
     <title>Impostazioni</title>
 </svelte:head>
 
 <div class="settings-container">
+    <h1>Impostazioni Account</h1>
+    <p class="subtitle">Gestisci le informazioni del tuo profilo.</p>
     <div class="card">
-        <h2>Impostazioni Account</h2>
-        <p>Ciao, <strong>{data.user?.username || 'utente'}</strong>!</p>
-        <p>
-            Sei sicuro di voler terminare la sessione? Cliccando il pulsante qui sotto, verrai disconnesso dal tuo account.
-        </p>
-        
-        <!-- Questo form invia la richiesta alla rotta /logout che gestisce la disconnessione -->
-        <form action="/logout" method="POST" class="logout-form">
-            <button type="submit" class="logout-btn">
-                Effettua il Logout
-            </button>
+        <p class="settings-container">Una volta effettuato il logout, dovrai accedere di nuovo per visualizzare le pagine protette.</p>
+        <form method="POST" action="/logout">
+            <button type="submit" class="logout-button">Effettua il Logout</button>
         </form>
     </div>
 </div>
 
 <style>
     .settings-container {
-        display: flex;
-        justify-content: center;
-        align-items: flex-start;
-        padding-top: 4rem;
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 1rem;
+        font-family: sans-serif;
+    }
+    h1 {
+        text-align: center;
+        margin-bottom: 0.5rem;
+    }
+    .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 2.5rem;
     }
     .card {
-        background: #fff;
-        padding: 2.5rem;
+        background: #ffffff;
         border-radius: 8px;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-        width: 100%;
-        max-width: 500px;
-        text-align: center;
+        padding: 1.5rem 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        border: 1px solid #e2e8f0;
     }
-    h2 {
-        margin-bottom: 1rem;
-        color: #333;
-    }
-    p {
-        color: #666;
-        line-height: 1.6;
-        margin-bottom: 1.5rem;
-    }
-    .logout-form {
-        margin-top: 2rem;
-    }
-    .logout-btn {
-        width: 100%;
-        padding: 0.8rem;
+    .logout-button {
+        display: inline-block;
+        width: auto;
+        padding: 0.75rem 1.5rem;
         border: none;
         background-color: #d9534f;
         color: white;
         font-size: 1rem;
         font-weight: bold;
-        border-radius: 4px;
+        border-radius: 5px;
         cursor: pointer;
         transition: background-color 0.2s;
+        text-align: center;
     }
-    .logout-btn:hover {
+    .logout-button:hover {
         background-color: #c9302c;
     }
 </style>

@@ -1,18 +1,32 @@
-const API_BASE_URL = 'http://localhost:3000/api';
+import { redirect } from '@sveltejs/kit';
 
 /** @type {import('./$types').PageServerLoad} */
-export async function load({ fetch }) {
-  console.log("Caricamento lista pubblica computer per /stock...");
-  try {
-    const response = await fetch(`${API_BASE_URL}/computers`);
-    if (!response.ok) {
-      throw new Error(`Errore HTTP: ${response.status}`);
+export async function load({ cookies }) {
+    const token = cookies.get('session');
+
+    if (!token) {
+        throw redirect(303, '/login');
     }
-    const computers = await response.json();
-    return { computers };
-  } catch (error) {
-    console.error("Impossibile caricare i computer:", error);
-    // In una pagina pubblica, è importante gestire l'errore con grazia
-    return { computers: [], error: "Impossibile caricare lo stock al momento." };
-  }
+
+    try {
+        const response = await fetch('http://localhost:3000/api/computers', {
+            method: 'GET',
+            headers: {
+                // Questa riga è FONDAMENTALE. Invia il token al backend per l'autenticazione.
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error(`Errore HTTP: ${response.status}`);
+        }
+
+        const computers = await response.json();
+        return { computers };
+
+    } catch (err) {
+        console.error("Errore nel caricare i dati dei computer per lo stock:", err);
+        return { computers: [], error: `Impossibile caricare i computer: ${err.message}` };
+    }
 }
+

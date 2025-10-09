@@ -5,22 +5,39 @@ export const actions = {
     default: async ({ request }) => {
         const data = await request.formData();
         const username = data.get('username');
+        const email = data.get('email');
         const password = data.get('password');
-        const adminSecret = data.get('adminSecret'); // Codice per diventare admin
+        const company = data.get('company');
+        const companyIdentifier = data.get('companyIdentifier');
+        const adminSecret = data.get('adminSecret');
 
-        const payload = { username, password, adminSecret };
+        try {
+            const response = await fetch('http://localhost:3000/api/auth/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    username,
+                    email,
+                    password,
+                    company,
+                    companyIdentifier,
+                    adminSecret,
+                }),
+            });
 
-        const response = await fetch('http://localhost:3000/api/auth/register', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        });
+            if (!response.ok) {
+                const errorData = await response.json();
+                return fail(response.status, { error: errorData.message || 'Errore durante la registrazione.' });
+            }
 
-        if (!response.ok) {
-            const result = await response.json();
-            return fail(400, { error: result.message || 'Errore durante la registrazione.' });
+            return { success: true };
+
+        } catch (err) {
+            console.error('Errore di connessione al backend:', err);
+            return fail(500, { error: 'Impossibile contattare il server. Riprova più tardi.' });
         }
-
-        return { success: true };
-    }
+    },
 };
+

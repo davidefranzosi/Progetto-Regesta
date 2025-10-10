@@ -71,21 +71,25 @@ Assicurati di avere installato:
 ```bash
 git clone <URL_DEL_TUO_REPOSITORY>
 cd <NOME_DELLA_CARTELLA>
+```
+---
 
 ### 2️⃣ Configurazione del Backend
 
 Entra nella cartella del backend:
-
+```bash
 cd backend
-
+```
 
 Installa le dipendenze:
 
+```bash
 npm install
-
+```
 
 Crea un file .env nella root della cartella backend con le seguenti variabili (personalizzale con i tuoi dati):
 
+```.env
 # Stringa di connessione al tuo database MongoDB
 MONGO_URI=mongodb+srv://<username>:<password>@<cluster_url>/<database_name>
 
@@ -94,7 +98,7 @@ JWT_SECRET=LA_TUA_CHIAVE_SEGRETA_SUPER_CASUALE_E_LUNGA
 
 # Chiave per la registrazione di un utente come admin
 ADMIN_SECRET_KEY=REGISTRA_ADMIN_SECRET
-
+```
 
 Avvia il server backend:
 

@@ -1,82 +1,90 @@
-Piattaforma Gestione Stock PC
-Questa è un'applicazione web full-stack progettata per aziende informatiche, che consente di gestire un inventario di computer e di simulare un processo di approvvigionamento tramite uno shop interno.
+# 💻 Piattaforma Gestione Stock PC
 
-L'applicazione è divisa in un backend basato su Express.js che gestisce la logica e il database, e un frontend moderno e reattivo costruito con SvelteKit.
+**Piattaforma Gestione Stock PC** è un'applicazione web full-stack progettata per aziende informatiche, che consente di gestire un inventario di computer e di simulare un processo di approvvigionamento tramite uno shop interno.
 
-Funzionalità Principali
-Autenticazione Utente (JWT): Sistema di registrazione e login sicuro basato su JSON Web Tokens.
+L'applicazione è composta da:
+- Un **backend** basato su **Express.js** che gestisce la logica e il database.
+- Un **frontend** moderno e reattivo costruito con **SvelteKit**.
 
-Ruoli Utente: Distinzione tra utenti standard e admin, con una chiave segreta per la registrazione di amministratori.
+---
 
-Dashboard Protetta: Un'area centrale accessibile solo dopo il login, che funge da hub di navigazione.
+## 🚀 Funzionalità Principali
 
-Pannello di Amministrazione:
+### 🔐 Autenticazione Utente (JWT)
+- Sistema di **registrazione e login sicuro** basato su **JSON Web Tokens**.
 
-CRUD completo sui computer (Crea, Leggi, Aggiorna, Elimina).
+### 👥 Ruoli Utente
+- Distinzione tra **utenti standard** e **amministratori**, con una **chiave segreta** dedicata per la registrazione degli admin.
 
-Interfaccia per aggiungere nuovi modelli, modificare le specifiche e i prezzi, e rimuovere prodotti dal catalogo.
+### 📊 Dashboard Protetta
+- Un'area centrale accessibile solo dopo il login, che funge da hub di navigazione.
 
-Shop Interattivo:
+### 🛠️ Pannello di Amministrazione
+- CRUD completo sui computer (Crea, Leggi, Aggiorna, Elimina).  
+- Interfaccia per aggiungere nuovi modelli, modificare specifiche e prezzi, e rimuovere prodotti dal catalogo.
 
-Visualizzazione dei prodotti disponibili per l'acquisto.
+### 🛒 Shop Interattivo
+- Visualizzazione dei prodotti disponibili per l’acquisto.  
+- Logica per la selezione di **fornitori** con sconti e tempi di consegna diversi.  
+- Filtro di priorità per scegliere tra **“Miglior Prezzo”** e **“Consegna Rapida”**.
 
-Logica per la selezione di fornitori con sconti e tempi di consegna diversi.
+### 📦 Visualizzazione Stock
+- Pagina (protetta da login) che mostra l’inventario attuale in formato tabellare.
 
-Filtro di priorità per scegliere tra "Miglior Prezzo" e "Consegna Rapida".
+### 🙍‍♂️ Profilo Utente
+- Pagina dedicata alla gestione dei dati personali e dei metodi di pagamento.
 
-Visualizzazione Stock: Una pagina pubblica (ma protetta da login) per visualizzare l'inventario attuale in formato tabellare.
+---
 
-Profilo Utente: Pagina dedicata dove l'utente può visualizzare i propri dati e gestire i metodi di pagamento.
+## 🧱 Stack Tecnologico
 
-Stack Tecnologico
-Backend
-Node.js: Ambiente di esecuzione JavaScript.
+### **Backend**
+- [Node.js](https://nodejs.org/) – Ambiente di esecuzione JavaScript.  
+- [Express.js](https://expressjs.com/) – Framework per la creazione del server e delle API.  
+- [MongoDB](https://www.mongodb.com/) – Database NoSQL per la persistenza dei dati.  
+- [Mongoose](https://mongoosejs.com/) – ODM per modellare e interagire con MongoDB.  
+- [JSON Web Token (JWT)](https://jwt.io/) – Gestione sicura delle sessioni e autenticazione.  
+- [Bcrypt.js](https://github.com/dcodeIO/bcrypt.js) – Hashing sicuro delle password.  
+- [dotenv](https://github.com/motdotla/dotenv) – Gestione delle variabili d’ambiente.
 
-Express.js: Framework per la creazione di API e del server.
+### **Frontend**
+- [SvelteKit](https://kit.svelte.dev/) – Framework full-stack moderno e performante.  
+- [Svelte](https://svelte.dev/) – Compilatore reattivo e leggero.  
+- [Vite](https://vitejs.dev/) – Build tool veloce per lo sviluppo frontend.
 
-MongoDB: Database NoSQL per la persistenza dei dati.
+---
 
-Mongoose: ODM per modellare e interagire con MongoDB.
+## 🧩 Prerequisiti
 
-JSON Web Token (JWT): Per la gestione delle sessioni e dell'autenticazione.
+Assicurati di avere installato:
 
-Bcrypt.js: Per l'hashing sicuro delle password.
+- **Node.js** (versione 18.x o superiore)  
+- **npm** (installato insieme a Node.js)  
+- **MongoDB** (in locale o su cloud, es. [MongoDB Atlas](https://www.mongodb.com/atlas))
 
-dotenv: Per la gestione delle variabili d'ambiente.
+---
 
-Frontend
-SvelteKit: Framework full-stack per la creazione di interfacce web performanti.
+## ⚙️ Installazione e Avvio
 
-Svelte: Il compilatore su cui si basa SvelteKit.
+### 1️⃣ Clona il Repository
 
-Vite: Build tool per lo sviluppo frontend.
-
-Prerequisiti
-Prima di iniziare, assicurati di avere installato sul tuo sistema:
-
-Node.js (versione 18.x o superiore)
-
-npm (generalmente installato con Node.js)
-
-Un'istanza di MongoDB in esecuzione (locale o su un servizio cloud come MongoDB Atlas).
-
-Installazione e Avvio
-Segui questi passaggi per avviare il progetto in locale.
-
-1. Clona il Repository
+```bash
 git clone <URL_DEL_TUO_REPOSITORY>
 cd <NOME_DELLA_CARTELLA>
 
-2. Configurazione del Backend
-Naviga nella cartella del backend:
+### 2️⃣ Configurazione del Backend
+
+Entra nella cartella del backend:
 
 cd backend
+
 
 Installa le dipendenze:
 
 npm install
 
-Crea un file .env nella root della cartella backend e aggiungi le seguenti variabili, personalizzandole con i tuoi dati:
+
+Crea un file .env nella root della cartella backend con le seguenti variabili (personalizzale con i tuoi dati):
 
 # Stringa di connessione al tuo database MongoDB
 MONGO_URI=mongodb+srv://<username>:<password>@<cluster_url>/<database_name>
@@ -87,26 +95,37 @@ JWT_SECRET=LA_TUA_CHIAVE_SEGRETA_SUPER_CASUALE_E_LUNGA
 # Chiave per la registrazione di un utente come admin
 ADMIN_SECRET_KEY=REGISTRA_ADMIN_SECRET
 
+
 Avvia il server backend:
 
 node server.js
 
-Il server sarà in ascolto su http://localhost:3000.
 
-3. Configurazione del Frontend
+Il server sarà attivo su:
+👉 http://localhost:3000
+
+3️⃣ Configurazione del Frontend
+
 Apri un nuovo terminale e naviga nella cartella del frontend:
 
 cd frontend
+
 
 Installa le dipendenze:
 
 npm install
 
-Crea un file .env nella root della cartella frontend e aggiungi la stessa chiave segreta JWT del backend:
+
+Crea un file .env nella root della cartella frontend e aggiungi la stessa chiave JWT del backend:
 
 # QUESTA CHIAVE DEVE ESSERE IDENTICA A QUELLA DEL BACKEND
 JWT_SECRET=LA_TUA_CHIAVE_SEGRETA_SUPER_CASUALE_E_LUNGA
 
+
 Avvia il server di sviluppo del frontend:
 
 npm run dev
+
+
+L’applicazione sarà disponibile su:
+👉 http://localhost:5173

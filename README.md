@@ -90,13 +90,13 @@ npm install
 Crea un file .env nella root della cartella backend con le seguenti variabili (personalizzale con i tuoi dati):
 
 ```.env
-# Stringa di connessione al tuo database MongoDB
+Stringa di connessione al tuo database MongoDB
 MONGO_URI=mongodb+srv://<username>:<password>@<cluster_url>/<database_name>
 
-# Chiave segreta per firmare i token JWT (usa una stringa lunga e casuale)
+Chiave segreta per firmare i token JWT (usa una stringa lunga e casuale)
 JWT_SECRET=LA_TUA_CHIAVE_SEGRETA_SUPER_CASUALE_E_LUNGA
 
-# Chiave per la registrazione di un utente come admin
+Chiave per la registrazione di un utente come admin
 ADMIN_SECRET_KEY=REGISTRA_ADMIN_SECRET
 ```
 
@@ -127,7 +127,7 @@ npm install
 Crea un file .env nella root della cartella frontend e aggiungi la stessa chiave JWT del backend:
 
 ```.env
-# QUESTA CHIAVE DEVE ESSERE IDENTICA A QUELLA DEL BACKEND
+QUESTA CHIAVE DEVE ESSERE IDENTICA A QUELLA DEL BACKEND
 JWT_SECRET=LA_TUA_CHIAVE_SEGRETA_SUPER_CASUALE_E_LUNGA
 ```
 

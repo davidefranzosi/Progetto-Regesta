@@ -1,6 +1,6 @@
-# 💻 Piattaforma Gestione Stock PC
+# 💻 Regesta Stock and Buy
 
-**Piattaforma Gestione Stock PC** è un'applicazione web full-stack progettata per aziende informatiche, che consente di gestire un inventario di computer e di simulare un processo di approvvigionamento tramite uno shop interno.
+**Regesta Stock and Buy** è un'applicazione web full-stack progettata per aziende informatiche, che consente di gestire un inventario di computer e di simulare un processo di approvvigionamento tramite uno shop interno.
 
 L'applicazione è composta da:
 - Un **backend** basato su **Express.js** che gestisce la logica e il database.

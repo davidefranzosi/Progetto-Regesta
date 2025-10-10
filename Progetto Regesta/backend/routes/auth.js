@@ -1,93 +1,87 @@
 const express = require('express');
+const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
-const router = express.Router();
 
-router.post('/register', async (req, res) => {
+// --- REGISTRAZIONE UTENTE (SIGNUP) con logica di sicurezza avanzata ---
+router.post('/signup', async (req, res) => {
+    const { username, email, password, company, companyIdentifier, adminSecretKey } = req.body;
+
+    if (!username || !email || !password || !company || !companyIdentifier) {
+        return res.status(400).json({ message: 'Tutti i campi obbligatori devono essere compilati.' });
+    }
+
     try {
-        const { username, email, password, company, companyIdentifier, adminSecret } = req.body;
-
-        if (!username || !email || !password) {
-            return res.status(400).json({ message: 'Username, email e password sono obbligatori.' });
+        // 1. Controlla se l'utente esiste già
+        let user = await User.findOne({ $or: [{ username }, { email }] });
+        if (user) {
+            return res.status(400).json({ message: 'Username o email già esistenti.' });
         }
 
-        const existingUser = await User.findOne({ $or: [{ username }, { email }] });
-        if (existingUser) {
-            return res.status(400).json({ message: 'Username o email già in uso.' });
+        // 2. NUOVA REGOLA: Controlla che il codice aziendale sia unico per nome azienda
+        const existingCompany = await User.findOne({ 
+            companyIdentifier: companyIdentifier, 
+            company: { $ne: company } // $ne = not equal
+        });
+        if (existingCompany) {
+            return res.status(400).json({ message: 'Questo codice aziendale è già utilizzato da un\'altra azienda.' });
         }
+        
+        // Determina il ruolo in base alla chiave segreta
+        const role = (adminSecretKey === process.env.ADMIN_SECRET_KEY) ? 'admin' : 'user';
+
+        // 3. NUOVA REGOLA: Se l'utente è standard, controlla che un admin esista già per quell'azienda
+        if (role === 'user') {
+            const adminExists = await User.findOne({ companyIdentifier: companyIdentifier, role: 'admin' });
+            if (!adminExists) {
+                return res.status(400).json({ message: 'Nessun admin è ancora registrato per questa azienda. Contattare l\'amministratore per creare il primo account.' });
+            }
+        }
+        
+        // Se tutti i controlli passano, crea il nuovo utente
+        user = new User({ username, email, password, company, companyIdentifier, role });
 
         const salt = await bcrypt.genSalt(10);
-        const hashedPassword = await bcrypt.hash(password, salt);
+        user.password = await bcrypt.hash(password, salt);
 
-        let role = 'user';
-        if (adminSecret === 'REGISTRA_ADMIN_SECRET') { // Usa una variabile d'ambiente in produzione!
-            role = 'admin';
-        }
-
-        const newUser = new User({
-            username,
-            email,
-            password: hashedPassword,
-            role,
-            company,
-            companyIdentifier
-        });
-
-        await newUser.save();
+        await user.save();
 
         res.status(201).json({ message: 'Utente registrato con successo.' });
-    } catch (error) {
-        console.error("Errore durante la registrazione:", error);
-        res.status(500).json({ message: "Errore del server durante la registrazione." });
+
+    } catch (err) {
+        console.error('Errore durante la registrazione:', err.message);
+        res.status(500).send('Errore del server');
     }
 });
 
+// --- LOGIN UTENTE ---
 router.post('/login', async (req, res) => {
+    const { username, password } = req.body;
     try {
-        const { username, password } = req.body;
-
-        if (!username || !password) {
-            return res.status(400).json({ message: 'Username/email e password sono obbligatori.' });
-        }
-        
-        const user = await User.findOne({ 
-            $or: [{ username: username }, { email: username }] 
-        });
-
-        if (!user) {
-            return res.status(400).json({ message: 'Credenziali non valide.' });
-        }
+        let user = await User.findOne({ username });
+        if (!user) return res.status(400).json({ message: 'Credenziali non valide.' });
 
         const isMatch = await bcrypt.compare(password, user.password);
-        if (!isMatch) {
-            return res.status(400).json({ message: 'Credenziali non valide.' });
-        }
+        if (!isMatch) return res.status(400).json({ message: 'Credenziali non valide.' });
 
         const payload = {
             user: {
                 id: user.id,
                 username: user.username,
                 role: user.role,
-                companyIdentifier: user.companyIdentifier 
+                companyIdentifier: user.companyIdentifier
             }
         };
 
-        jwt.sign(
-            payload,
-            process.env.JWT_SECRET,
-            { expiresIn: '1d' },
-            (err, token) => {
-                if (err) throw err;
-                res.json({ token });
-            }
-        );
-    } catch (error) {
-        console.error("Errore durante il login:", error);
-        res.status(500).json({ message: "Errore del server durante il login." });
+        jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '8h' }, (err, token) => {
+            if (err) throw err;
+            res.json({ token });
+        });
+    } catch (err) {
+        res.status(500).send('Errore del server');
     }
 });
-
 
 module.exports = router;
 

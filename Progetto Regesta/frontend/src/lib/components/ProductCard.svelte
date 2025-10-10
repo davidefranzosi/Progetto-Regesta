@@ -1,172 +1,193 @@
 <script>
+    /** @type {import('./$types').PageData['computers'][0]} */
     export let computer;
+
+    /** @type {import('./$types').PageData['providers']} */
     export let providers;
-    export let form;
 
-    let quantityToPurchase = 1;
-    let priority = 'price'; // 'price' or 'delivery'
+    /** @type {'price' | 'delivery'} */
+    export let priority = 'price';
 
-    // Funzione per calcolare il prezzo finale con gli sconti
-    function calculateFinalPrice(basePrice, quantity, provider) {
-        const total = basePrice * quantity;
-        let finalPrice = total;
-        
-        // Ordina gli sconti dal più alto al più basso per applicare quello corretto
-        const sortedDiscounts = [...provider.discounts].sort((a, b) => b.threshold - a.threshold);
+    let quantity = 1;
+    let selectedProviderId = null;
 
+    // Funzione per calcolare il prezzo finale applicando gli sconti
+    function calculateFinalPrice(basePrice, qty, provider) {
+        const total = basePrice * qty;
+        // Ordina gli sconti dal più alto al più basso per applicare il migliore
+        const sortedDiscounts = (provider.discounts || []).sort((a, b) => b.threshold - a.threshold);
         for (const discount of sortedDiscounts) {
             if (total >= discount.threshold) {
-                finalPrice = total * (1 - discount.percentage / 100);
-                break;
+                return total * (1 - discount.percentage / 100);
             }
         }
-        return finalPrice;
+        return total;
     }
 
-    // Calcoli reattivi per trovare la migliore offerta
-    $: providerDeals = providers.map(p => ({
+    // Calcoli reattivi che si aggiornano quando 'quantity' o 'priority' cambiano
+    $: providerOffers = providers.map(p => ({
         provider: p,
-        finalPrice: calculateFinalPrice(computer.price, quantityToPurchase, p)
+        finalPrice: calculateFinalPrice(computer.price, quantity, p)
     }));
 
-    $: bestDeal = providerDeals.reduce((best, current) => {
-        if (priority === 'price') {
-            return current.finalPrice < best.finalPrice ? current : best;
-        } else { // priority === 'delivery'
-            if (current.provider.deliveryTimeDays === best.provider.deliveryTimeDays) {
-                // Se i tempi sono uguali, vince il prezzo più basso
-                return current.finalPrice < best.finalPrice ? current : best;
-            }
-            return current.provider.deliveryTimeDays < best.provider.deliveryTimeDays ? current : best;
-        }
-    }, { finalPrice: Infinity, provider: { deliveryTimeDays: Infinity } });
+    $: bestDeal = priority === 'price'
+        ? providerOffers.reduce((best, current) => current.finalPrice < best.finalPrice ? current : best, { finalPrice: Infinity, provider: null })
+        : providerOffers.reduce((best, current) => current.provider.deliveryTimeDays < best.provider.deliveryTimeDays ? current : best, { provider: { deliveryTimeDays: Infinity }, finalPrice: 0 });
 
+    // Imposta il provider preselezionato quando cambia la migliore offerta
+    $: if (bestDeal.provider) {
+        selectedProviderId = bestDeal.provider.name;
+    }
 </script>
 
-<div class="product-card">
+<div class="card">
     <div class="card-header">
         <h3>{computer.brand} {computer.model}</h3>
         <span class="chip">{computer.type}</span>
     </div>
     <div class="card-body">
-        <p><strong>CPU:</strong> {computer.specs.cpu || 'N/D'}</p>
-        <p><strong>RAM:</strong> {computer.specs.ramGB || 'N/D'} GB</p>
-        <p><strong>Archiviazione:</strong> {computer.specs.storageGB || 'N/D'} GB</p>
+        <p><strong>Prezzo base:</strong> €{computer.price.toFixed(2)}</p>
         <p><strong>Quantità in stock:</strong> {computer.quantity}</p>
-        <p class="price">Prezzo unitario: {computer.price.toFixed(2)} €</p>
-    </div>
-    
-    <!-- Form di Acquisto -->
-    <form method="POST" action="?/purchase" class="purchase-form">
-        
-        <!-- CORREZIONE: Input nascosti per inviare dati cruciali all'azione -->
-        <input type="hidden" name="computerId" value={computer._id} />
-        <input type="hidden" name="currentQuantity" value={computer.quantity} />
-
-        <div class="purchase-controls">
-            <label for="quantity-{computer._id}">Quantità:</label>
-            <input
-                type="number"
-                id="quantity-{computer._id}"
-                name="quantity"
-                bind:value={quantityToPurchase}
-                min="1"
-                class="quantity-input"
-                aria-label="Quantità da acquistare"
-            />
-            <button type="submit" class="purchase-btn">Acquista</button>
+        <div class="specs">
+            <span>CPU: {computer.specs.cpu || 'N/A'}</span>
+            <span>RAM: {computer.specs.ramGB || 'N/A'} GB</span>
+            <span>Storage: {computer.specs.storageGB || 'N/A'} GB</span>
         </div>
+    </div>
 
-        {#if form?.purchaseError && form?.computerId === computer._id}
-            <p class="error">{form.message}</p>
-        {/if}
-    </form>
+    <div class="purchase-form">
+        <form method="POST" action="?/purchase">
+            <!-- CAMPI NASCOSTI FONDAMENTALI PER L'AZIONE -->
+            <input type="hidden" name="computerId" value={computer._id} />
+            <input type="hidden" name="providerName" value={selectedProviderId} />
+            <input type="hidden" name="totalPrice" value={bestDeal.finalPrice} />
 
-    <div class="provider-info">
-        <h4>Miglior Offerta ({priority === 'price' ? 'Prezzo' : 'Consegna'}):</h4>
-        {#if bestDeal && bestDeal.provider.name}
-             <div class="deal-highlight">
-                <p><strong>Fornitore:</strong> {bestDeal.provider.name}</p>
-                <p><strong>Prezzo Totale:</strong> {bestDeal.finalPrice.toFixed(2)} €</p>
-                <p><strong>Consegna in:</strong> {bestDeal.provider.deliveryTimeDays} giorni</p>
+            <div class="form-group">
+                <label for="quantity-{computer._id}">Quantità da Acquistare:</label>
+                <input type="number" id="quantity-{computer._id}" name="quantity" bind:value={quantity} min="1">
             </div>
-        {:else}
-            <p>Nessuna offerta disponibile.</p>
-        {/if}
+
+            <h4>Offerte Fornitori:</h4>
+            <div class="providers-table">
+                {#each providerOffers as offer}
+                    <label 
+                        class="provider-row" 
+                        class:highlight={offer.provider.name === bestDeal.provider?.name}
+                        class:selected={selectedProviderId === offer.provider.name}
+                    >
+                        <input 
+                            type="radio" 
+                            name="provider" 
+                            value={offer.provider.name}
+                            bind:group={selectedProviderId}
+                            class="sr-only"
+                        >
+                        <span>{offer.provider.name}</span>
+                        <span>{offer.provider.deliveryTimeDays} giorni</span>
+                        <span class="price">€{offer.finalPrice.toFixed(2)}</span>
+                    </label>
+                {/each}
+            </div>
+
+            <button type="submit" class="buy-button">Acquista</button>
+        </form>
     </div>
 </div>
 
 <style>
-    /* Stili CSS invariati */
-    .product-card {
+    /* ... (gli stili rimangono invariati) ... */
+    .card {
         background: #fff;
         border-radius: 8px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        overflow: hidden;
         display: flex;
         flex-direction: column;
+    }
+    .card-header, .card-body, .purchase-form {
+        padding: 1.5rem;
     }
     .card-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        border-bottom: 1px solid #eee;
-        padding-bottom: 1rem;
-        margin-bottom: 1rem;
+        background-color: #f8f9fa;
     }
-    h3 { margin: 0; }
     .chip {
-        background-color: #f0f0f0;
-        padding: 0.3rem 0.7rem;
+        background-color: #e9ecef;
+        padding: 0.25rem 0.75rem;
         border-radius: 12px;
         font-size: 0.8rem;
     }
-    .price {
-        font-size: 1.2rem;
-        font-weight: bold;
-        color: #333;
-    }
-    .purchase-form {
+    .specs {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.9rem;
+        color: #555;
         margin-top: 1rem;
     }
-    .purchase-controls {
+    .form-group {
         display: flex;
         align-items: center;
         gap: 1rem;
+        margin-bottom: 1rem;
     }
-    .quantity-input {
-        width: 70px;
+    .form-group input {
+        width: 80px;
         padding: 0.5rem;
-        border: 1px solid #ccc;
         border-radius: 4px;
+        border: 1px solid #ddd;
     }
-    .purchase-btn {
-        padding: 0.6rem 1.2rem;
-        border: none;
-        background-color: #28a745;
-        color: white;
-        border-radius: 4px;
+    .providers-table {
+        border: 1px solid #eee;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+    .provider-row {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        padding: 0.75rem;
+        border-bottom: 1px solid #eee;
         cursor: pointer;
         transition: background-color 0.2s;
     }
-    .purchase-btn:hover {
-        background-color: #218838;
+    .provider-row:last-child {
+        border-bottom: none;
     }
-    .provider-info {
-        margin-top: 1.5rem;
-        padding-top: 1.5rem;
-        border-top: 1px solid #eee;
+    .provider-row:hover {
+        background-color: #f8f9fa;
     }
-    .deal-highlight {
-        background: #eaf6ff;
-        border: 1px solid #b3d7ff;
+    .provider-row.selected {
+         background-color: #e6f3ff;
+    }
+    .provider-row.highlight {
+        font-weight: bold;
+        background-color: #d4edda;
+    }
+    .price {
+        text-align: right;
+    }
+    .buy-button {
+        width: 100%;
+        padding: 0.8rem;
+        margin-top: 1rem;
+        border: none;
+        background-color: #8a2be2;
+        color: white;
+        font-size: 1rem;
         border-radius: 4px;
-        padding: 1rem;
+        cursor: pointer;
     }
-    .error {
-        color: #d9534f;
-        font-size: 0.9rem;
-        margin-top: 0.5rem;
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border-width: 0;
     }
 </style>
 

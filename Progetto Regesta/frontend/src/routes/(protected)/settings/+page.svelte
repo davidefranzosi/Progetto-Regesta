@@ -4,7 +4,7 @@
 </script>
 
 <svelte:head>
-    <title>Impostazioni Account - Regesta Stock</title>
+    <title>Impostazioni Account - Stock and Buy</title>
 </svelte:head>
 
 <div class="settings-container">
@@ -19,8 +19,8 @@
             <div class="profile-details">
                 <p><strong>Username:</strong> {data.profile.username}</p>
                 <p><strong>Email:</strong> {data.profile.email}</p>
-                <p><strong>Azienda:</strong> {data.profile.company || 'Non specificata'}</p>
-                <p><strong>Codice Aziendale:</strong> {data.profile.companyIdentifier || 'Non specificato'}</p>
+                <p><strong>Azienda:</strong> {data.profile.company.name || 'Non specificata'}</p>
+                <p><strong>Codice Aziendale:</strong> {data.profile.company.companyIdentifier || 'Non specificato'}</p>
                 <p><strong>Ruolo:</strong> <span class="role-chip {data.profile.role}">{data.profile.role}</span></p>
             </div>
         {:else}

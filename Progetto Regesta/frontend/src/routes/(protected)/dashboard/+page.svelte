@@ -4,34 +4,34 @@
 </script>
 
 <svelte:head>
-    <title>Dashboard</title>
+    <title>Dashboard -  Stock and Buy</title>
 </svelte:head>
 
 <div class="dashboard-container">
-    <!-- Aggiunto questo blocco #if per sicurezza. -->
-    <!-- Controlla se 'data.user' esiste prima di provare a usarlo. -->
     {#if data.user}
         <h1>Benvenuto, {data.user.username}!</h1>
-        <p>Questa è la tua dashboard. Da qui puoi navigare nelle sezioni principali del sito.</p>
-    {:else}
-        <h1>Benvenuto!</h1>
-        <p>Caricamento dei dati utente in corso...</p>
     {/if}
     
     <div class="nav-links">
         <a href="/stock" class="nav-card">
-            <h2>📦Visualizza Stock</h2>
-            <p>Controlla l'inventario attuale dei computer disponibili.</p>
+            <h2>Visualizza Stock</h2>
+            <p>Controlla l'inventario attuale.</p>
         </a>
         <a href="/shop" class="nav-card">
-            <h2>🛒Vai allo Shop</h2>
-            <p>Acquista nuovi computer per il tuo stock.</p>
+            <h2>Vai allo Shop</h2>
+            <p>Acquista nuovi computer.</p>
         </a>
-        <!-- Il controllo opzionale qui è già sicuro -->
+        
+        <!-- Link visibili solo agli admin -->
         {#if data.user?.role === 'admin'}
             <a href="/admin" class="nav-card admin-card">
-                <h2>⚙️Pannello Admin</h2>
-                <p>Aggiungi, modifica o rimuovi computer dallo stock.</p>
+                <h2>Pannello amministrativo</h2>
+                <p>Aggiungi e Rimuovi i computer in stock.</p>
+            </a>
+            <!-- QUESTA È LA CARD AGGIUNTA -->
+            <a href="/admin/payment" class="nav-card admin-card">
+                <h2>Gestione Pagamenti</h2>
+                <p>Imposta il metodo di pagamento aziendale.</p>
             </a>
         {/if}
     </div>
@@ -45,17 +45,11 @@
         text-align: center;
     }
     h1 {
-        font-size: 2.5rem;
-        margin-bottom: 0.5rem;
-    }
-    p {
-        font-size: 1.2rem;
-        color: #666;
         margin-bottom: 3rem;
     }
     .nav-links {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
         gap: 1.5rem;
     }
     .nav-card {

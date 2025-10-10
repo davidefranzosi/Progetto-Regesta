@@ -1,31 +1,45 @@
-import { fail } from '@sveltejs/kit';
+import { fail, redirect } from '@sveltejs/kit';
 
 /** @type {import('./$types').Actions} */
 export const actions = {
     default: async ({ request }) => {
         const formData = await request.formData();
-        const signupData = Object.fromEntries(formData);
+        
+        // --- QUESTA È LA CORREZIONE ---
+        // Legge tutti i campi necessari dal form
+        const payload = {
+            username: formData.get('username'),
+            email: formData.get('email'),
+            password: formData.get('password'),
+            company: formData.get('company'), // Assicura che il nome azienda sia letto
+            companyIdentifier: formData.get('companyIdentifier'),
+            adminSecretKey: formData.get('adminSecretKey')
+        };
+
+        // Rimuove la chiave admin se è vuota, per evitare di inviare una stringa vuota
+        if (!payload.adminSecretKey) {
+            delete payload.adminSecretKey;
+        }
 
         try {
             const response = await fetch('http://localhost:3000/api/auth/signup', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(signupData)
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(payload)
             });
 
-            const result = await response.json();
-
-            // CORREZIONE: Gestisce i nuovi messaggi di errore specifici dal backend
             if (!response.ok) {
-                return fail(response.status, { error: result.message || 'Errore sconosciuto durante la registrazione.' });
+                const errorData = await response.json();
+                return fail(response.status, { error: errorData.message });
             }
 
-            // Se la registrazione ha successo, mostra un messaggio di conferma
+            // Se la registrazione ha successo, mostra un messaggio all'utente
             return { success: true };
-            
+
         } catch (err) {
-            console.error("Errore di connessione durante la registrazione:", err);
-            return fail(500, { error: 'Impossibile contattare il server di registrazione.' });
+            return fail(500, { error: 'Impossibile contattare il server. Riprova più tardi.' });
         }
     }
 };

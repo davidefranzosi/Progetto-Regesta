@@ -4,7 +4,7 @@
 </script>
 
 <svelte:head>
-    <title>Login - Regesta Stock</title>
+    <title>Login - Stock and Buy</title>
 </svelte:head>
 
 <div class="auth-container">

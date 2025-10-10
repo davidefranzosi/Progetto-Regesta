@@ -4,24 +4,23 @@
 </script>
 
 <svelte:head>
-    <title>Registrati</title>
+    <title>Registrati - Stock and Buy</title>
 </svelte:head>
 
 <div class="auth-container">
     <div class="auth-card">
         {#if form?.success}
             <h2>Registrazione Completata!</h2>
-            <p>Il tuo account Stock and Buy è stato creato. Ora puoi accedere.</p>
+            <p>Il tuo account Stock and Buy è stato creato con successo. Ora puoi accedere.</p>
             <a href="/login" class="button">Vai al Login</a>
         {:else}
-            <h1 class="h1"><strong>Stock and Buy</strong></h1>
-            <h2>Crea un Nuovo Account</h2>
+            <h2>Crea un Account in Stock and Buy</h2>
             <form method="POST">
                 <div class="form-group">
                     <label for="username">Username</label>
                     <input type="text" id="username" name="username" required>
                 </div>
-                <div class="form-group">
+                 <div class="form-group">
                     <label for="email">Email</label>
                     <input type="email" id="email" name="email" required>
                 </div>
@@ -29,24 +28,20 @@
                     <label for="password">Password</label>
                     <input type="password" id="password" name="password" required>
                 </div>
-
                 <hr>
-                <p class="section-title">Informazioni Aziendali</p>
-
+                <h2>Informazioni aziendali</h2>
                 <div class="form-group">
-                    <label for="company">Azienda</label>
+                    <label for="company">Nome Azienda</label>
+                    <!-- Questo è il campo che mancava o era errato -->
                     <input type="text" id="company" name="company" required>
                 </div>
-                <div class="form-group">
+                 <div class="form-group">
                     <label for="companyIdentifier">Codice Identificativo Aziendale</label>
                     <input type="text" id="companyIdentifier" name="companyIdentifier" required>
                 </div>
-                
-                <hr>
-
                 <div class="form-group">
-                    <label for="adminSecret">Chiave Admin (Opzionale)</label>
-                    <input type="password" id="adminSecret" name="adminSecret">
+                    <label for="adminSecretKey">Chiave Admin (opzionale)</label>
+                    <input type="password" id="adminSecretKey" name="adminSecretKey">
                 </div>
 
                 {#if form?.error}
@@ -56,7 +51,7 @@
                 <button type="submit">Registrati</button>
             </form>
             <div class="switch-link">
-                <p>Hai già un account? <a href="/login" class="login_button">Accedi</a></p>
+                <p>Hai già un account? <a href="/login">Accedi</a></p>
             </div>
         {/if}
     </div>
@@ -68,7 +63,6 @@
         justify-content: center;
         align-items: center;
         min-height: 80vh;
-        background-color: #f4f4f9;
         padding: 2rem 0;
     }
     .auth-card {
@@ -78,26 +72,18 @@
         box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
         width: 100%;
         max-width: 450px;
+    }
+    h2 {
         text-align: center;
-    }
-     h2 {
         margin-bottom: 1.5rem;
-        color: #333;
-
-    }
-    .h1{
-        margin-bottom: 1.5rem;
-        align-items: center;
     }
     .form-group {
-        margin-bottom: 1.5rem;
-        text-align: left;
+        margin-bottom: 1.2rem;
     }
     label {
         display: block;
         margin-bottom: 0.5rem;
         font-weight: 600;
-        color: #555;
     }
     input {
         width: 100%;
@@ -115,29 +101,21 @@
         font-size: 1rem;
         border-radius: 4px;
         cursor: pointer;
-        transition: background-color 0.2s;
-    }
-    button:hover {
-        background-color: #7324bb;
+        margin-top: 1rem;
     }
     .switch-link {
         margin-top: 1.5rem;
+        text-align: center;
     }
     .error {
         color: #d9534f;
         margin-bottom: 1rem;
+        text-align: center;
     }
     hr {
         border: none;
         border-top: 1px solid #eee;
-        margin: 2rem 0;
-    }
-    .section-title {
-        font-size: 0.9rem;
-        color: #777;
-        margin-bottom: 1rem;
-        text-align: center;
-        text-transform: uppercase;
+        margin: 1.5rem 0;
     }
     .button {
         display: inline-block;
@@ -147,9 +125,7 @@
         color: white;
         text-decoration: none;
         border-radius: 4px;
-    }
-    .login_button{
-        color:#8a2be2;
+        text-align: center;
     }
 </style>
 

@@ -5,90 +5,100 @@
     /** @type {import('./$types').PageData} */
     export let data;
 
-    let showProfileMenu = false;
+    let showMenu = false;
 
-    function toggleProfileMenu() {
-        showProfileMenu = !showProfileMenu;
+    function toggleMenu() {
+        showMenu = !showMenu;
     }
 </script>
+<header>
+    <nav>
+        <a href="/dashboard" class="logo">Stock and Buy</a>
+        
+        <div class="nav-links">
+            <!-- Link per tutti gli utenti -->
+            {#if $page.route.id !== '/(protected)/stock'}
+                <a href="/stock" class:active={$page.route.id === '/(protected)/stock'}>Stock</a>
+            {/if}
+            {#if $page.route.id !== '/(protected)/shop'}
+                <a href="/shop" class:active={$page.route.id === '/(protected)/shop'}>Shop</a>
+            {/if}
+            
+            <!-- Link visibili solo agli admin -->
+            {#if data.user?.role === 'admin'}
+                {#if $page.route.id !== '/(protected)/admin'}
+                    <a href="/admin" class:active={$page.route.id?.startsWith('/(protected)/admin')}>Admin</a>
+                {/if}
+                <!-- NUOVO LINK AGGIUNTO -->
+                {#if $page.route.id !== '/(protected)/admin/payment'}
+                     <a href="/admin/payment" class:active={$page.route.id === '/(protected)/admin/payment'}>Pagamenti</a>
+                {/if}
+            {/if}
+        </div>
 
-<div class="app-layout">
-    <header>
-        <nav>
-            <a href="/dashboard" class="logo">
-                <strong>Stock and Buy</strong>
-            </a>
-            <ul class="nav-links">
-                {#if !$page.url.pathname.includes('/stock')}
-                    <li><a href="/stock" class:active={$page.url.pathname.includes('/stock')}>Stock</a></li>
-                {/if}
-                {#if !$page.url.pathname.includes('/shop')}
-                    <li><a href="/shop" class:active={$page.url.pathname.includes('/shop')}>Shop</a></li>
-                {/if}
-                {#if data.user?.role === 'admin' && !$page.url.pathname.includes('/admin')}
-                    <li><a href="/admin" class:active={$page.url.pathname.includes('/admin')}>Admin</a></li>
-                {/if}
-            </ul>
-            <div class="profile-section">
-                {#if data.user}
-                    <button class="profile-button" on:click={toggleProfileMenu} aria-haspopup="true" aria-expanded={showProfileMenu}>
-                        {data.user.username.charAt(0).toUpperCase()}
-                    </button>
-                    {#if showProfileMenu}
-                        <div class="profile-menu" transition:slide={{ duration: 200 }}>
-                            <div class="menu-header">
-                                Connesso come<br><strong>{data.user.username}</strong>
-                            </div>
-                            <a href="/settings">Impostazioni</a>
-                            <form method="POST" action="/logout">
-                                <button type="submit">Logout</button>
+        <div class="profile-section">
+            {#if data.company?.paymentMethod}
+                <div class="payment-display">
+                    <span class="icon">💳</span>
+                    <span>{data.company.paymentMethod.type}</span>
+                </div>
+            {/if}
+
+            <div class="profile-menu">
+                <button on:click={toggleMenu} class="profile-button">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    <span>{data.user?.username}</span>
+                </button>
+                {#if showMenu}
+                    <ul class="dropdown" transition:slide={{ duration: 200 }}>
+                        <li><a href="/settings">Impostazioni</a></li>
+                        <li>
+                            <form method="POST" action="/logout" style="margin:0;">
+                                <button type="submit" class="logout-btn">Logout</button>
                             </form>
-                        </div>
-                    {/if}
+                        </li>
+                    </ul>
                 {/if}
             </div>
-        </nav>
-    </header>
+        </div>
+    </nav>
+</header>
 
-    <main>
-        <slot />
-    </main>
-</div>
+<main>
+    <slot />
+</main>
 
 <style>
-    /* Stili CSS invariati */
     header {
         background-color: #fff;
-        padding: 0 2rem;
         box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        position: sticky;
-        top: 0;
-        z-index: 10;
+        padding: 0 2rem;
     }
     nav {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        height: 60px;
+        height: 64px;
+        max-width: 1200px;
+        margin: 0 auto;
     }
     .logo {
+        font-weight: bold;
         font-size: 1.5rem;
-        font-weight: 600;
-        color: #333;
         text-decoration: none;
+        color: #333;
     }
     .nav-links {
         display: flex;
         gap: 2rem;
-        list-style: none;
-        margin: 0;
-        padding: 0;
+        flex-grow: 1;
+        margin-left: 3rem;
     }
     .nav-links a {
         text-decoration: none;
         color: #555;
         font-weight: 500;
-        padding-bottom: 5px;
+        padding-bottom: 4px;
         border-bottom: 2px solid transparent;
         transition: color 0.2s, border-color 0.2s;
     }
@@ -97,48 +107,66 @@
         border-bottom-color: #8a2be2;
     }
     .profile-section {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    .payment-display {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background-color: #f0f4f8;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        color: #4a5568;
+        white-space: nowrap;
+    }
+    .payment-display .icon {
+        font-size: 1.1rem;
+    }
+    .profile-menu {
         position: relative;
     }
     .profile-button {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        background-color: #8a2be2;
-        color: white;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: none;
         border: none;
-        font-size: 1.2rem;
-        font-weight: bold;
         cursor: pointer;
+        font-size: 1rem;
     }
-    .profile-menu {
+    .dropdown {
         position: absolute;
-        top: 50px;
+        top: 100%;
         right: 0;
+        margin-top: 0.5rem;
         background: white;
         border-radius: 8px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.15);
-        width: 200px;
-        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        list-style: none;
+        padding: 0.5rem 0;
+        width: 180px;
+        z-index: 10;
     }
-    .menu-header {
-        padding: 1rem;
-        border-bottom: 1px solid #f0f0f0;
-        background: #f9f9f9;
-    }
-    .profile-menu a, .profile-menu button {
+    .dropdown li a, .logout-btn {
         display: block;
         width: 100%;
         text-align: left;
-        padding: 0.8rem 1rem;
-        border: none;
-        background: none;
-        cursor: pointer;
-        font-size: 1rem;
+        padding: 0.75rem 1rem;
         text-decoration: none;
         color: #333;
+        background: none;
+        border: none;
+        font-size: 1rem;
+        cursor: pointer;
     }
-    .profile-menu a:hover, .profile-menu button:hover {
-        background-color: #f5f5f5;
+    .dropdown li a:hover, .logout-btn:hover {
+        background-color: #f7f7f7;
+    }
+    main {
+        padding-top: 2rem;
     }
 </style>
 

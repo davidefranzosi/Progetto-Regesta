@@ -4,15 +4,12 @@ const userSchema = new mongoose.Schema({
     username: {
         type: String,
         required: true,
-        unique: true,
-        trim: true
+        unique: true
     },
     email: {
         type: String,
         required: true,
-        unique: true,
-        trim: true,
-        lowercase: true
+        unique: true
     },
     password: {
         type: String,
@@ -24,16 +21,11 @@ const userSchema = new mongoose.Schema({
         default: 'user'
     },
     company: {
-        type: String,
-        trim: true
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Company', // Riferimento al modello Company
+        required: [true, 'L\'utente deve essere associato a un\'azienda.']
     },
-    companyIdentifier: {
-        type: String,
-        trim: true
-    }
 }, { timestamps: true });
 
-const User = mongoose.model('User', userSchema);
-
-module.exports = User;
+module.exports = mongoose.model('User', userSchema);
 

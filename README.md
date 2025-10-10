@@ -102,34 +102,40 @@ ADMIN_SECRET_KEY=REGISTRA_ADMIN_SECRET
 
 Avvia il server backend:
 
+```bash
 node server.js
-
+```
 
 Il server sarà attivo su:
 👉 http://localhost:3000
 
-3️⃣ Configurazione del Frontend
+### 3️⃣ Configurazione del Frontend
 
 Apri un nuovo terminale e naviga nella cartella del frontend:
 
+```bash
 cd frontend
-
+```
 
 Installa le dipendenze:
 
+```bash
 npm install
+```
 
 
 Crea un file .env nella root della cartella frontend e aggiungi la stessa chiave JWT del backend:
 
+```.env
 # QUESTA CHIAVE DEVE ESSERE IDENTICA A QUELLA DEL BACKEND
 JWT_SECRET=LA_TUA_CHIAVE_SEGRETA_SUPER_CASUALE_E_LUNGA
-
+```
 
 Avvia il server di sviluppo del frontend:
 
+```bash
 npm run dev
-
+```
 
 L’applicazione sarà disponibile su:
 👉 http://localhost:5173

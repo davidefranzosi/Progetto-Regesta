@@ -1,6 +1,6 @@
-# 💻 Regesta Stock and Buy
+# 💻Stock and Buy
 
-**Regesta Stock and Buy** è un'applicazione web full-stack progettata per aziende informatiche, che consente di gestire un inventario di computer e di simulare un processo di approvvigionamento tramite uno shop interno.
+**Stock and Buy** è un'applicazione web full-stack progettata per aziende informatiche, che consente di gestire un inventario di computer e di simulare un processo di approvvigionamento tramite uno shop interno.
 
 L'applicazione è composta da:
 - Un **backend** basato su **Express.js** che gestisce la logica e il database.

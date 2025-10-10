@@ -1,58 +1,41 @@
 const mongoose = require('mongoose');
 
-const specsSchema = new mongoose.Schema({
-  cpu: {
-    type: String,
-    trim: true
-  },
-  ramGB: {
-    type: Number,
-    min: 0
-  },
-  storageGB: {
-    type: Number,
-    min: 0
-  }
-}, { _id: false });
-
 const computerSchema = new mongoose.Schema({
-  type: {
-    type: String,
-    required: [true, 'Il tipo è obbligatorio (Laptop, Desktop, etc.).'],
-    trim: true
-  },
-  brand: {
-    type: String,
-    required: [true, 'La marca è obbligatoria.'],
-    trim: true
-  },
-  model: {
-    type: String,
-    required: [true, 'Il modello è obbligatorio.'],
-    trim: true
-  },
-  specs: {
-    type: specsSchema,
-    default: () => ({})
-  },
-  price: {
-    type: Number,
-    required: [true, 'Il prezzo è obbligatorio.'],
-    min: [0, 'Il prezzo non può essere negativo.'],
-    default: 0
-  },
-  quantity: {
-    type: Number,
-    required: [true, 'La quantità è obbligatoria.'],
-    min: [0, 'La quantità non può essere negativa.'],
-    default: 0
-  }
-}, {
+    type: {
+        type: String,
+        required: [true, 'Il tipo è obbligatorio (es. Laptop, Desktop).']
+    },
+    brand: {
+        type: String,
+        required: [true, 'La marca è obbligatoria.']
+    },
+    model: {
+        type: String,
+        required: [true, 'Il modello è obbligatorio.']
+    },
+    specs: {
+        cpu: String,
+        ramGB: Number,
+        storageGB: Number
+    },
+    price: {
+        type: Number,
+        required: [true, 'Il prezzo è obbligatorio.'],
+        default: 0
+    },
+    quantity: {
+        type: Number,
+        required: [true, 'La quantità è obbligatoria.'],
+        default: 0
+    },
+    // --- CAMPO AGGIUNTO ---
+    // Associa questo computer a un'azienda specifica.
+    companyIdentifier: {
+        type: String,
+        required: [true, 'L\'identificativo dell\'azienda è obbligatorio.'],
+        index: true // Aggiunge un indice per migliorare le performance delle query
+    }
+}, { timestamps: true });
 
-  timestamps: true 
-});
-
-const Computer = mongoose.model('Computer', computerSchema);
-
-module.exports = Computer;
+module.exports = mongoose.model('Computer', computerSchema);
 

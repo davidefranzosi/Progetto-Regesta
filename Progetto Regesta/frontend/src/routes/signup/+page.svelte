@@ -11,9 +11,10 @@
     <div class="auth-card">
         {#if form?.success}
             <h2>Registrazione Completata!</h2>
-            <p>Il tuo account è stato creato. Ora puoi accedere.</p>
+            <p>Il tuo account Stock and Buy è stato creato. Ora puoi accedere.</p>
             <a href="/login" class="button">Vai al Login</a>
         {:else}
+            <h1 class="h1"><strong>Stock and Buy</strong></h1>
             <h2>Crea un Nuovo Account</h2>
             <form method="POST">
                 <div class="form-group">
@@ -82,6 +83,11 @@
      h2 {
         margin-bottom: 1.5rem;
         color: #333;
+
+    }
+    .h1{
+        margin-bottom: 1.5rem;
+        align-items: center;
     }
     .form-group {
         margin-bottom: 1.5rem;

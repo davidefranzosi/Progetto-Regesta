@@ -1,49 +1,34 @@
-import { redirect } from '@sveltejs/kit';
+import { fail } from '@sveltejs/kit';
 
 /** @type {import('./$types').PageServerLoad} */
 export async function load({ cookies }) {
     const token = cookies.get('session');
 
-    // Se non c'è token, la guardia generale in (protected)/+layout.server.js
-    // dovrebbe già aver reindirizzato, ma è buona norma avere un controllo di sicurezza.
-    if (!token) {
-        throw redirect(303, '/login');
-    }
-
     try {
-        // Chiamata all'API del backend per ottenere i dati del profilo
+        // Chiama l'API per ottenere i dati del profilo
         const response = await fetch('http://localhost:3000/api/users/me', {
-            method: 'GET',
             headers: {
-                // Invia il token per l'autenticazione dell'API protetta
                 'Authorization': `Bearer ${token}`
             }
         });
 
         if (!response.ok) {
-            const errorData = await response();
-            console.error('Errore API nel caricare i dati utente:', errorData.message);
-            // Se il token è invalido lato backend, forza il logout
-            if (response.status === 401 || response.status === 403) {
-                 cookies.set('session', '', { path: '/', expires: new Date(0) });
-                 throw redirect(303, '/login');
-            }
-            return {
-                userProfile: null,
-                error: errorData.message || 'Impossibile caricare i dati del profilo.'
-            };
+            const errorData = await response.json();
+            throw new Error(errorData.message || 'Impossibile recuperare i dati del profilo.');
         }
-        const userProfile = await response();
+
+        const profileData = await response.json();
         
+        // Invia i dati del profilo alla pagina Svelte
         return {
-            userProfile, // Passa i dati al componente Svelte
+            profile: profileData
         };
 
     } catch (err) {
-        console.error('Errore di connessione nel caricare i dati utente:', err);
+        // Gestisce l'errore e lo invia alla pagina per essere mostrato
         return {
-            userProfile: null,
-            error: 'Impossibile connettersi al server per caricare i dati.'
+            profile: null,
+            error: `Errore di connessione nel caricare i dati utente: ${err.message}`
         };
     }
 }

@@ -1,17 +1,31 @@
-
+<script>
+    /** @type {import('./$types').PageData} */
+    export let data;
+</script>
 
 <svelte:head>
-    <title>Impostazioni</title>
+    <title>Impostazioni Account - Regesta Stock</title>
 </svelte:head>
 
 <div class="settings-container">
     <h1>Impostazioni Account</h1>
-    <p class="subtitle">Gestisci le informazioni del tuo profilo.</p>
+
+    <!-- Sezione Dati Profilo -->
     <div class="card">
-        <p class="settings-container">Una volta effettuato il logout, dovrai accedere di nuovo per visualizzare le pagine protette.</p>
-        <form method="POST" action="/logout">
-            <button type="submit" class="logout-button">Effettua il Logout</button>
-        </form>
+        <h2>Il Tuo Profilo</h2>
+        {#if data.error}
+            <p class="error">{data.error}</p>
+        {:else if data.profile}
+            <div class="profile-details">
+                <p><strong>Username:</strong> {data.profile.username}</p>
+                <p><strong>Email:</strong> {data.profile.email}</p>
+                <p><strong>Azienda:</strong> {data.profile.company || 'Non specificata'}</p>
+                <p><strong>Codice Aziendale:</strong> {data.profile.companyIdentifier || 'Non specificato'}</p>
+                <p><strong>Ruolo:</strong> <span class="role-chip {data.profile.role}">{data.profile.role}</span></p>
+            </div>
+        {:else}
+            <p>Caricamento dei dati del profilo...</p>
+        {/if}
     </div>
 </div>
 
@@ -19,42 +33,44 @@
     .settings-container {
         max-width: 800px;
         margin: 2rem auto;
-        padding: 1rem;
-        font-family: sans-serif;
-    }
-    h1 {
-        text-align: center;
-        margin-bottom: 0.5rem;
-    }
-    .subtitle {
-        text-align: center;
-        color: #666;
-        margin-bottom: 2.5rem;
+        padding: 0 1rem;
     }
     .card {
-        background: #ffffff;
+        background: #fff;
         border-radius: 8px;
-        padding: 1.5rem 2rem;
+        padding: 2rem;
         margin-bottom: 2rem;
         box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-        border: 1px solid #e2e8f0;
     }
-    .logout-button {
-        display: inline-block;
-        width: auto;
-        padding: 0.75rem 1.5rem;
-        border: none;
-        background-color: #d9534f;
-        color: white;
-        font-size: 1rem;
+    h1, h2 {
+        margin-top: 0;
+    }
+    .profile-details p {
+        margin: 0.75rem 0;
+        font-size: 1.1rem;
+        border-bottom: 1px solid #f0f0f0;
+        padding-bottom: 0.75rem;
+    }
+    .profile-details p:last-child {
+        border-bottom: none;
+    }
+    .role-chip {
+        padding: 0.2rem 0.6rem;
+        border-radius: 12px;
+        font-size: 0.9rem;
         font-weight: bold;
-        border-radius: 5px;
-        cursor: pointer;
-        transition: background-color 0.2s;
-        text-align: center;
+        text-transform: capitalize;
     }
-    .logout-button:hover {
-        background-color: #c9302c;
+    .role-chip.admin {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+    .role-chip.user {
+        background-color: #d4edda;
+        color: #155724;
+    }
+    .error {
+        color: #d9534f;
     }
 </style>
 

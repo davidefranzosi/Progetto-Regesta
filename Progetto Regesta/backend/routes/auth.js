@@ -68,14 +68,15 @@ router.post('/login', async (req, res) => {
             user: {
                 id: user.id,
                 username: user.username,
-                role: user.role
+                role: user.role,
+                companyIdentifier: user.companyIdentifier 
             }
         };
 
         jwt.sign(
             payload,
             process.env.JWT_SECRET,
-            { expiresIn: '7d' },
+            { expiresIn: '1d' },
             (err, token) => {
                 if (err) throw err;
                 res.json({ token });

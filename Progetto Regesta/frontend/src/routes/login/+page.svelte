@@ -1,18 +1,19 @@
 <script>
-    /** @type {import('./$types').ActionData} */
+    /** @type {import('./$types').PageData} */
     export let form;
 </script>
 
 <svelte:head>
-    <title>Login</title>
+    <title>Login - Regesta Stock</title>
 </svelte:head>
 
 <div class="auth-container">
     <div class="auth-card">
-        <h2>Accedi al Tuo Account</h2>
+        <h1><strong>Benvenuto in Stock and Buy</strong></h1>
+        <h2>Accedi al tuo account</h2>
         <form method="POST">
             <div class="form-group">
-                <label for="username">Username o Email</label> 
+                <label for="username">Username</label>
                 <input type="text" id="username" name="username" required>
             </div>
             <div class="form-group">
@@ -33,6 +34,7 @@
 </div>
 
 <style>
+    /* Stili CSS invariati */
     .auth-container {
         display: flex;
         justify-content: center;
@@ -49,9 +51,14 @@
         max-width: 400px;
         text-align: center;
     }
-     h2 {
+    h1 {
+        font-size: 1.8rem;
+        margin-bottom: 0.5rem;
+    }
+    h2 {
         margin-bottom: 1.5rem;
-        color: #333;
+        color: #555;
+        font-weight: normal;
     }
     .form-group {
         margin-bottom: 1.5rem;
@@ -92,7 +99,7 @@
         margin-bottom: 1rem;
     }
     .register_button{
-        color:#8a2be2;
+        color: #7324bb;
     }
 </style>
 

@@ -26,13 +26,9 @@ L'applicazione è composta da:
 ### 🛒 Shop Interattivo
 - Visualizzazione dei prodotti disponibili per l’acquisto.  
 - Logica per la selezione di **fornitori** con sconti e tempi di consegna diversi.  
-- Filtro di priorità per scegliere tra **“Miglior Prezzo”** e **“Consegna Rapida”**.
 
 ### 📦 Visualizzazione Stock
 - Pagina (protetta da login) che mostra l’inventario attuale in formato tabellare.
-
-### 🙍‍♂️ Profilo Utente
-- Pagina dedicata alla gestione dei dati personali e dei metodi di pagamento.
 
 ---
 

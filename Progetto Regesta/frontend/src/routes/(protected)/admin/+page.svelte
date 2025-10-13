@@ -12,7 +12,6 @@
     <h1 class="big_header">Pannello di Amministrazione</h1>
   </header>
 
-  <!-- Sezione Form Aggiunta Computer -->
   <section class="card">
     <h2>Aggiungi un Nuovo Computer</h2>
     <form method="POST" action="?/create">
@@ -58,7 +57,6 @@
     </form>
   </section>
 
-  <!-- Sezione Tabella Stock -->
   <section class="card">
     <h2>Stock Attuale</h2>
     {#if data.error}

@@ -8,13 +8,12 @@
 </script>
 
 <svelte:head>
-    <title>Gestione Pagamenti - Stock and Buy</title>
+    <title>Gestione Pagamenti - Regesta Stock</title>
 </svelte:head>
 
 <div class="payment-container">
     <h1>Gestione Finanziaria Aziendale</h1>
     
-    <!-- Card per il Metodo di Pagamento -->
     <div class="card">
         <h2>Metodo di Pagamento Predefinito</h2>
         <form method="POST" action="?/updatePaymentMethod">
@@ -29,49 +28,21 @@
             {#if selectedType === 'Bonifico Bancario'}
                 <div class="form-group">
                     <label for="iban">IBAN</label>
-                    <input 
-                        type="text" 
-                        name="iban" 
-                        id="iban" 
-                        placeholder="IT60X0542811101000000123456" 
-                        value={data.paymentMethod?.details?.iban || ''}
-                        required
-                    >
+                    <input type="text" name="iban" id="iban" placeholder="IT60X..." value={data.paymentMethod?.details?.iban || ''} required>
                 </div>
             {:else if selectedType === 'Carta di Credito'}
                 <div class="form-group">
                     <label for="cardNumber">Numero Carta</label>
-                    <input 
-                        type="text" 
-                        name="cardNumber" 
-                        id="cardNumber" 
-                        placeholder="0000 0000 0000 0000"
-                        value={data.paymentMethod?.details?.cardNumber || ''}
-                        required
-                    >
+                    <input type="text" name="cardNumber" id="cardNumber" placeholder="0000 0000 0000 0000" value={data.paymentMethod?.details?.cardNumber || ''} required>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
                         <label for="expiryDate">Scadenza (MM/AA)</label>
-                        <input 
-                            type="text" 
-                            name="expiryDate" 
-                            id="expiryDate" 
-                            placeholder="12/28"
-                            value={data.paymentMethod?.details?.expiryDate || ''}
-                            required
-                        >
+                        <input type="text" name="expiryDate" id="expiryDate" placeholder="12/28" value={data.paymentMethod?.details?.expiryDate || ''} required>
                     </div>
                     <div class="form-group">
                         <label for="cvv">CVV</label>
-                        <input 
-                            type="text" 
-                            name="cvv" 
-                            id="cvv" 
-                            placeholder="123"
-                            value={data.paymentMethod?.details?.cvv || ''}
-                            required
-                        >
+                        <input type="text" name="cvv" id="cvv" placeholder="123" value={data.paymentMethod?.details?.cvv || ''} required>
                     </div>
                 </div>
             {/if}
@@ -87,7 +58,6 @@
         </form>
     </div>
 
-    <!-- NUOVA SEZIONE: Storico Acquisti -->
     <div class="card">
         <h2>Storico Acquisti</h2>
         {#if data.purchases && data.purchases.length > 0}
@@ -107,8 +77,14 @@
                         {#each data.purchases as purchase}
                             <tr>
                                 <td>{new Date(purchase.createdAt).toLocaleDateString('it-IT')}</td>
-                                <td>{purchase.user.username}</td>
-                                <td>{purchase.computer.brand} {purchase.computer.model}</td>
+                                <td>{purchase.user ? purchase.user.username : 'Utente eliminato'}</td>
+                                <td>
+                                    {#if purchase.computer}
+                                        {purchase.computer.brand} {purchase.computer.model}
+                                    {:else}
+                                        <span class="deleted-product">Prodotto non più a catalogo</span>
+                                    {/if}
+                                </td>
                                 <td>{purchase.quantity}</td>
                                 <td>{purchase.providerName}</td>
                                 <td>€{purchase.totalPrice.toFixed(2)}</td>
@@ -138,15 +114,15 @@
         box-shadow: 0 4px 12px rgba(0,0,0,0.08);
         margin-bottom: 2rem;
     }
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
     .form-row {
         display: flex;
         gap: 1rem;
     }
     .form-row .form-group {
         flex: 1;
-    }
-    .form-group {
-        margin-bottom: 1.5rem;
     }
     label {
         display: block;
@@ -159,7 +135,6 @@
         border: 1px solid #ddd;
         border-radius: 4px;
         box-sizing: border-box;
-        font-size: 1rem;
     }
     button {
         width: 100%;
@@ -170,10 +145,6 @@
         font-size: 1rem;
         border-radius: 4px;
         cursor: pointer;
-        transition: background-color 0.2s;
-    }
-    button:hover {
-        background-color: #7324bb;
     }
     .success {
         color: green;
@@ -185,7 +156,6 @@
         margin-top: 1rem;
         text-align: center;
     }
-    /* Stili per la tabella dello storico */
     .table-container {
         width: 100%;
         overflow-x: auto;
@@ -205,6 +175,10 @@
     }
     tbody tr:hover {
         background-color: #f1f3f5;
+    }
+    .deleted-product {
+        color: #888;
+        font-style: italic;
     }
 </style>
 

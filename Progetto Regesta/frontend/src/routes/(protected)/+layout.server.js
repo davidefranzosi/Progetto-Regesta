@@ -11,7 +11,6 @@ export async function load({ cookies, locals, fetch }) {
     let companyData = null;
     const token = cookies.get('session');
     
-    // Tentiamo di caricare i dati dell'azienda per renderli disponibili globalmente
     try {
         const response = await fetch('http://localhost:3000/api/company', {
             headers: { 'Authorization': `Bearer ${token}` }
@@ -24,7 +23,6 @@ export async function load({ cookies, locals, fetch }) {
         console.error("Errore nel caricare i dati aziendali nel layout:", err);
     }
 
-    // Passiamo sia i dati dell'utente che quelli dell'azienda al layout
     return {
         user,
         company: companyData

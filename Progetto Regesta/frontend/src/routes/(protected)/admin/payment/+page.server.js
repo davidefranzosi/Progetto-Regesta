@@ -77,12 +77,9 @@ export const actions = {
                 return fail(response.status, { error: errorData.message || 'Errore del server durante l\'aggiornamento.' });
             }
             
-            // --- QUESTA È LA MODIFICA CHIAVE ---
-            // Invece di restituire un messaggio di successo, reindirizza alla dashboard.
             throw redirect(303, '/dashboard');
 
         } catch (err) {
-            // Se l'errore è un redirect, lascialo accadere. Altrimenti, gestiscilo.
             if (err.status && err.status >= 300 && err.status < 400) {
                 throw err;
             }

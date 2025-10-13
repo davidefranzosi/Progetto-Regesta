@@ -22,7 +22,7 @@ const userSchema = new mongoose.Schema({
     },
     company: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Company', // Riferimento al modello Company
+        ref: 'Company', 
         required: [true, 'L\'utente deve essere associato a un\'azienda.']
     },
 }, { timestamps: true });

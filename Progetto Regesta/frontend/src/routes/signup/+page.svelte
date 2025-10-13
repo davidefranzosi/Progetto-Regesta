@@ -32,7 +32,6 @@
                 <h2>Informazioni aziendali</h2>
                 <div class="form-group">
                     <label for="company">Nome Azienda</label>
-                    <!-- Questo è il campo che mancava o era errato -->
                     <input type="text" id="company" name="company" required>
                 </div>
                  <div class="form-group">

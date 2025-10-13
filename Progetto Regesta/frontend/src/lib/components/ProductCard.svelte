@@ -11,10 +11,8 @@
     let quantity = 1;
     let selectedProviderId = null;
 
-    // Funzione per calcolare il prezzo finale applicando gli sconti
     function calculateFinalPrice(basePrice, qty, provider) {
         const total = basePrice * qty;
-        // Ordina gli sconti dal più alto al più basso per applicare il migliore
         const sortedDiscounts = (provider.discounts || []).sort((a, b) => b.threshold - a.threshold);
         for (const discount of sortedDiscounts) {
             if (total >= discount.threshold) {
@@ -24,7 +22,6 @@
         return total;
     }
 
-    // Calcoli reattivi che si aggiornano quando 'quantity' o 'priority' cambiano
     $: providerOffers = providers.map(p => ({
         provider: p,
         finalPrice: calculateFinalPrice(computer.price, quantity, p)
@@ -34,7 +31,6 @@
         ? providerOffers.reduce((best, current) => current.finalPrice < best.finalPrice ? current : best, { finalPrice: Infinity, provider: null })
         : providerOffers.reduce((best, current) => current.provider.deliveryTimeDays < best.provider.deliveryTimeDays ? current : best, { provider: { deliveryTimeDays: Infinity }, finalPrice: 0 });
 
-    // Imposta il provider preselezionato quando cambia la migliore offerta
     $: if (bestDeal.provider) {
         selectedProviderId = bestDeal.provider.name;
     }
@@ -57,7 +53,6 @@
 
     <div class="purchase-form">
         <form method="POST" action="?/purchase">
-            <!-- CAMPI NASCOSTI FONDAMENTALI PER L'AZIONE -->
             <input type="hidden" name="computerId" value={computer._id} />
             <input type="hidden" name="providerName" value={selectedProviderId} />
             <input type="hidden" name="totalPrice" value={bestDeal.finalPrice} />
@@ -95,7 +90,6 @@
 </div>
 
 <style>
-    /* ... (gli stili rimangono invariati) ... */
     .card {
         background: #fff;
         border-radius: 8px;

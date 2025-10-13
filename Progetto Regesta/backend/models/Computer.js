@@ -28,12 +28,10 @@ const computerSchema = new mongoose.Schema({
         required: [true, 'La quantità è obbligatoria.'],
         default: 0
     },
-    // --- CAMPO AGGIUNTO ---
-    // Associa questo computer a un'azienda specifica.
     companyIdentifier: {
         type: String,
         required: [true, 'L\'identificativo dell\'azienda è obbligatorio.'],
-        index: true // Aggiunge un indice per migliorare le performance delle query
+        index: true 
     }
 }, { timestamps: true });
 

@@ -2,14 +2,11 @@
     export let data;
     export let form;
 
-    // Importa i componenti e store necessari
     import { page } from '$app/stores';
     import ProductCard from '$lib/components/ProductCard.svelte';
     
-    // Controlla se l'acquisto è andato a buon fine dall'URL
     $: purchaseSuccess = $page.url.searchParams.get('purchase') === 'success';
 
-    // Stato per la priorità del filtro, con 'price' come default
     let priority = 'price';
 </script>
 
@@ -19,7 +16,6 @@
 
 <div class="container">
     <h1 class="big_header">Shop - Acquista Nuovi Computer</h1>
-    <!-- Messaggi di feedback per l'utente -->
     {#if purchaseSuccess}
         <div class="toast success">
             Acquisto completato! Lo stock è stato aggiornato con successo.
@@ -29,11 +25,9 @@
         <div class="toast error">{form.error}</div>
     {/if}
 
-    <!-- Griglia dei prodotti -->
     <div class="product-grid">
         {#if data.computers.length > 0}
             {#each data.computers as computer (computer._id)}
-                <!-- Passa la priorità selezionata a ogni card -->
                 <ProductCard {computer} providers={data.providers} {priority} />
             {/each}
         {:else}

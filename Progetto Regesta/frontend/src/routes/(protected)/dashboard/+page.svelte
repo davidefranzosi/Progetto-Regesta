@@ -22,13 +22,11 @@
             <p>Acquista nuovi computer.</p>
         </a>
         
-        <!-- Link visibili solo agli admin -->
         {#if data.user?.role === 'admin'}
             <a href="/admin" class="nav-card admin-card">
                 <h2>Pannello amministrativo</h2>
                 <p>Aggiungi e Rimuovi i computer in stock.</p>
             </a>
-            <!-- QUESTA È LA CARD AGGIUNTA -->
             <a href="/admin/payment" class="nav-card admin-card">
                 <h2>Gestione Pagamenti</h2>
                 <p>Imposta il metodo di pagamento aziendale.</p>

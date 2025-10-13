@@ -16,7 +16,6 @@
         <a href="/dashboard" class="logo">Stock and Buy</a>
         
         <div class="nav-links">
-            <!-- Link per tutti gli utenti -->
             {#if $page.route.id !== '/(protected)/stock'}
                 <a href="/stock" class:active={$page.route.id === '/(protected)/stock'}>Stock</a>
             {/if}
@@ -24,12 +23,10 @@
                 <a href="/shop" class:active={$page.route.id === '/(protected)/shop'}>Shop</a>
             {/if}
             
-            <!-- Link visibili solo agli admin -->
             {#if data.user?.role === 'admin'}
                 {#if $page.route.id !== '/(protected)/admin'}
                     <a href="/admin" class:active={$page.route.id?.startsWith('/(protected)/admin')}>Admin</a>
                 {/if}
-                <!-- NUOVO LINK AGGIUNTO -->
                 {#if $page.route.id !== '/(protected)/admin/payment'}
                      <a href="/admin/payment" class:active={$page.route.id === '/(protected)/admin/payment'}>Pagamenti</a>
                 {/if}

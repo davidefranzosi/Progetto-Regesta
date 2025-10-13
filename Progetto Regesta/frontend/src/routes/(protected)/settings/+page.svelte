@@ -10,7 +10,6 @@
 <div class="settings-container">
     <h1>Impostazioni Account</h1>
 
-    <!-- Sezione Dati Profilo -->
     <div class="card">
         <h2>Il Tuo Profilo</h2>
         {#if data.error}

@@ -13,7 +13,6 @@ export function load({ locals }) {
     console.log('Accesso ADMIN CONSENTITO. L\'utente è un admin.');
     console.log('--- FINE GUARDIA ADMIN ---');
 
-    // Restituiamo i dati dell'utente per renderli disponibili ai componenti figli.
     return {
         user: locals.user
     };

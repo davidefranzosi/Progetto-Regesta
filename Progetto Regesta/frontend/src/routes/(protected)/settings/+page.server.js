@@ -5,7 +5,6 @@ export async function load({ cookies }) {
     const token = cookies.get('session');
 
     try {
-        // Chiama l'API per ottenere i dati del profilo
         const response = await fetch('http://localhost:3000/api/users/me', {
             headers: {
                 'Authorization': `Bearer ${token}`
@@ -19,13 +18,12 @@ export async function load({ cookies }) {
 
         const profileData = await response.json();
         
-        // Invia i dati del profilo alla pagina Svelte
         return {
             profile: profileData
         };
 
     } catch (err) {
-        // Gestisce l'errore e lo invia alla pagina per essere mostrato
+
         return {
             profile: null,
             error: `Errore di connessione nel caricare i dati utente: ${err.message}`

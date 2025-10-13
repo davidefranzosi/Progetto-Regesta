@@ -3,13 +3,11 @@ import { fail, redirect } from '@sveltejs/kit';
 /** @type {import('./$types').PageServerLoad} */
 export async function load({ cookies }) {
     const token = cookies.get('session');
-    // Se non c'è il token, la guardia generale ci reindirizza, ma questo è un ulteriore controllo.
     if (!token) throw redirect(303, '/login');
 
     try {
         const response = await fetch('http://localhost:3000/api/computers', {
             headers: {
-                // CORREZIONE: Aggiunto il token di autenticazione
                 'Authorization': `Bearer ${token}`
             }
         });
@@ -47,7 +45,6 @@ export const actions = {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    // CORREZIONE: Aggiunto il token di autenticazione
                     'Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify(computerData)
@@ -60,7 +57,6 @@ export const actions = {
         } catch (err) {
             return fail(500, { createError: true, message: 'Impossibile contattare il server' });
         }
-        // Se l'operazione ha successo, non c'è bisogno di un redirect perché SvelteKit invalida i dati e aggiorna la UI
     },
     delete: async ({ request, cookies }) => {
         const token = cookies.get('session');
@@ -74,7 +70,6 @@ export const actions = {
             const response = await fetch(`http://localhost:3000/api/computers/${id}`, {
                 method: 'DELETE',
                 headers: {
-                    // CORREZIONE: Aggiunto il token di autenticazione
                     'Authorization': `Bearer ${token}`
                 }
             });
@@ -110,7 +105,6 @@ export const actions = {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
-                    // CORREZIONE: Aggiunto il token di autenticazione
                     'Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify(computerData)

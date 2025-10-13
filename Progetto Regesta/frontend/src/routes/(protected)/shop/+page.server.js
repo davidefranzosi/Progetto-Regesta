@@ -4,8 +4,6 @@ import { fail } from '@sveltejs/kit';
 export async function load({ cookies, fetch }) {
     const token = cookies.get('session');
     
-    // --- QUESTA È LA STRUTTURA DATI CORRETTA ---
-    // Ho trasformato lo sconto singolo in un array 'discounts'
     const providers = [
         { 
             name: 'Provider A', 
@@ -58,8 +56,6 @@ export const actions = {
             return fail(400, { error: 'Dati di acquisto incompleti.' });
         }
 
-        // I dati vengono "impacchettati" dentro l'oggetto 'purchaseDetails'
-        // come si aspetta il backend.
         const payload = {
             purchaseDetails: {
                 quantityToPurchase,

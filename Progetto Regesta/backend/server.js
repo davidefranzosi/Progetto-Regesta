@@ -4,12 +4,10 @@ const cors = require('cors');
 const jwt = require('jsonwebtoken');
 require('dotenv').config();
 
-// Importazioni dei modelli
 const authRoutes = require('./routes/auth');
 const Computer = require('./models/Computer');
 const User = require('./models/User');
 const Company = require('./models/Company');
-// QUESTA È LA RIGA FONDAMENTALE CHE RISOLVE L'ERRORE
 const Purchase = require('./models/Purchase'); 
 
 const app = express();
@@ -37,10 +35,8 @@ app.use('/api/auth', authRoutes);
 
 app.get('/api/users/me', authMiddleware, async (req, res) => {
     try {
-        // --- QUESTA È LA CORREZIONE CHIAVE ---
-        // Aggiungiamo .populate('company') per caricare i dati completi dell'azienda
         const user = await User.findById(req.user.id)
-            .populate('company', 'name companyIdentifier') // Seleziona solo i campi che ci servono
+            .populate('company', 'name companyIdentifier')
             .select('-password');
 
         if (!user) {
@@ -53,9 +49,6 @@ app.get('/api/users/me', authMiddleware, async (req, res) => {
     }
 });
 
-// --- API COMPUTER (ORA SCOPED PER AZIENDA) ---
-
-// GET /api/computers - Restituisce solo i PC dell'azienda dell'utente
 app.get('/api/computers', authMiddleware, async (req, res) => {
     try {
         const computers = await Computer.find({ companyIdentifier: req.user.companyIdentifier });
@@ -65,14 +58,7 @@ app.get('/api/computers', authMiddleware, async (req, res) => {
     }
 });
 
-// POST /api/computers - Crea un PC associandolo automaticamente all'azienda dell'admin
 app.post('/api/computers', authMiddleware, async (req, res) => {
-    // --- LOG DI DEBUG AGGIUNTI ---
-    console.log('\n--- TENTATIVO CREAZIONE PC ---');
-    console.log('Utente che effettua la richiesta:', req.user);
-    console.log('Dati ricevuti dal frontend (req.body):', req.body);
-    
-    // Solo un admin può creare
     if (req.user.role !== 'admin') {
         console.log('Bloccato: l\'utente non è un admin.');
         return res.status(403).json({ message: 'Azione non consentita.' });
@@ -80,24 +66,19 @@ app.post('/api/computers', authMiddleware, async (req, res) => {
     try {
         const computerData = {
             ...req.body,
-            companyIdentifier: req.user.companyIdentifier // Associa il PC all'azienda dell'admin
+            companyIdentifier: req.user.companyIdentifier
         };
         
-        console.log('Dati finali pronti per il salvataggio:', computerData);
-
         const newComputer = new Computer(computerData);
         await newComputer.save();
         
-        console.log('Computer salvato con successo nel DB.');
         res.status(201).json(newComputer);
     } catch (err) {
-        // --- LOG DI ERRORE MIGLIORATO ---
         console.error('!!! ERRORE DURANTE IL SALVATAGGIO DEL PC NEL DB:', err.message);
         res.status(400).json({ message: `Errore di validazione: ${err.message}` });
     }
 });
 
-// DELETE /api/computers/:id - Permette di eliminare solo PC della propria azienda
 app.delete('/api/computers/:id', authMiddleware, async (req, res) => {
     try {
         const computer = await Computer.findOneAndDelete({ 
@@ -111,18 +92,15 @@ app.delete('/api/computers/:id', authMiddleware, async (req, res) => {
     }
 });
 
-// PATCH /api/computers/:id - Permette di modificare solo PC della propria azienda
 app.patch('/api/computers/:id', authMiddleware, async (req, res) => {
     console.log('\n--- RICHIESTA PATCH A /api/computers/:id ---');
     console.log('Dati ricevuti (req.body):', JSON.stringify(req.body, null, 2));
 
     try {
-        // Controlla se è una richiesta di acquisto dallo shop
         if (req.body && req.body.purchaseDetails) {
             console.log('✅ Rilevata richiesta di acquisto.');
             const { quantityToPurchase, providerName, totalPrice } = req.body.purchaseDetails;
             
-            // Step 1: Aggiorna la quantità del computer
             console.log(`Aggiornamento quantità per PC ID: ${req.params.id}. Aggiungo: ${quantityToPurchase}`);
             const computer = await Computer.findOneAndUpdate(
                 { _id: req.params.id, companyIdentifier: req.user.companyIdentifier },
@@ -135,15 +113,12 @@ app.patch('/api/computers/:id', authMiddleware, async (req, res) => {
                 return res.status(404).json({ message: 'Computer non trovato o non appartenente alla tua azienda.' });
             }
 
-            // Step 2: Trova l'azienda dell'utente
             const company = await Company.findOne({ companyIdentifier: req.user.companyIdentifier });
             if (!company) {
                  console.error('!!! Azienda associata non trovata.');
                 return res.status(404).json({ message: 'Azienda associata non trovata.' });
             }
 
-            // Step 3: Crea il record dell'acquisto
-            console.log('Creazione record di acquisto...');
             const newPurchase = new Purchase({
                 user: req.user.id,
                 company: company._id,
@@ -159,7 +134,6 @@ app.patch('/api/computers/:id', authMiddleware, async (req, res) => {
 
         } else {
             console.log('ℹ️ Rilevata richiesta di modifica generica (da pannello admin).');
-            // Se non è un acquisto, è una normale modifica dall'admin panel
             const computer = await Computer.findOneAndUpdate(
                 { _id: req.params.id, companyIdentifier: req.user.companyIdentifier },
                 req.body,
@@ -178,8 +152,6 @@ app.patch('/api/computers/:id', authMiddleware, async (req, res) => {
     }
 });
 
-
-// --- NUOVA API PER LO STORICO ACQUISTI ---
 app.get('/api/purchases', authMiddleware, async (req, res) => {
     console.log('\n--- TENTATIVO DI RECUPERO STORICO ACQUISTI ---');
     try {
@@ -202,7 +174,6 @@ app.get('/api/purchases', authMiddleware, async (req, res) => {
         res.json(purchases);
 
     } catch (err) {
-        // Log dell'errore specifico
         console.error('!!! ERRORE CRITICO nel recuperare lo storico acquisti:', err);
         res.status(500).json({ message: 'Errore nel recuperare lo storico acquisti.' });
     }

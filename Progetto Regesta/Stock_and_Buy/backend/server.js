@@ -8,7 +8,8 @@ const authRoutes = require('./routes/auth');
 const Computer = require('./models/Computer');
 const User = require('./models/User');
 const Company = require('./models/Company');
-const Purchase = require('./models/Purchase'); 
+const Message = require('./models/Message');
+const Purchase = require('./models/Purchase')
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -245,6 +246,76 @@ app.patch('/api/company/payment', authMiddleware, async (req, res) => {
         res.json({ message: 'Metodo di pagamento aggiornato con successo.', company });
     } catch (err) {
         res.status(500).json({ message: 'Errore del server durante l\'aggiornamento.' });
+    }
+});
+
+app.post('/api/messages', authMiddleware, async (req, res) => {
+    const { subject, body } = req.body;
+
+    console.log('\n--- TENTATIVO INVIO MESSAGGIO ---');
+    console.log('Dati ricevuti:', { subject, body });
+    console.log('Utente mittente:', req.user);
+
+    if (!subject || !body) {
+        return res.status(400).json({ message: 'Oggetto e corpo del messaggio sono obbligatori.' });
+    }
+    try {
+        const company = await Company.findOne({ companyIdentifier: req.user.companyIdentifier });
+        if (!company) {
+            console.error('!!! Azienda non trovata per l\'utente.');
+            return res.status(404).json({ message: 'Azienda non trovata.' });
+        }
+
+        console.log('Azienda trovata con ID:', company._id);
+
+        const newMessage = new Message({
+            sender: req.user.id,
+            company: company._id,
+            subject,
+            body
+        });
+
+        console.log('Tentativo di salvataggio del nuovo messaggio nel DB...');
+        await newMessage.save();
+        console.log('✅ Messaggio salvato con successo.');
+
+        res.status(201).json({ message: 'Messaggio inviato con successo.' });
+    } catch (err) {
+        // Log dell'errore specifico
+        console.error('!!! ERRORE CRITICO DURANTE L\'INVIO DEL MESSAGGIO:', err);
+        res.status(500).json({ message: 'Errore del server durante l\'invio del messaggio.' });
+    }
+});
+
+// GET /api/messages - Recupera i messaggi (solo per admin)
+app.get('/api/messages', authMiddleware, async (req, res) => {
+    if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Accesso negato.' });
+    }
+    try {
+        const company = await Company.findOne({ companyIdentifier: req.user.companyIdentifier });
+        const messages = await Message.find({ company: company._id })
+            .populate('sender', 'username')
+            .sort({ createdAt: -1 });
+        res.json(messages);
+    } catch (err) {
+        res.status(500).json({ message: 'Errore nel recuperare i messaggi.' });
+    }
+});
+
+// PATCH /api/messages/:id/read - Segna un messaggio come letto (solo per admin)
+app.patch('/api/messages/:id/read', authMiddleware, async (req, res) => {
+     if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Accesso negato.' });
+    }
+    try {
+        const message = await Message.findByIdAndUpdate(req.params.id, { isRead: true }, { new: true });
+        if (!message) {
+            return res.status(404).json({ message: 'Messaggio non trovato.' });
+        }
+        res.json(message);
+    } catch (err) {
+        res.status(500).json({ message: 'Errore del server.' });
     }
 });
 

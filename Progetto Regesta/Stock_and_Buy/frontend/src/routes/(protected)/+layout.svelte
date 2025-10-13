@@ -11,24 +11,33 @@
         showMenu = !showMenu;
     }
 </script>
+
 <header>
     <nav>
         <a href="/dashboard" class="logo">Stock and Buy</a>
         
         <div class="nav-links">
+            <!-- Link di navigazione principali -->
+            {#if $page.route.id !== '/(protected)/dashboard'}
+                <a href="/dashboard">Dashboard</a>
+            {/if}
             {#if $page.route.id !== '/(protected)/stock'}
-                <a href="/stock" class:active={$page.route.id === '/(protected)/stock'}>Stock</a>
+                <a href="/stock">Stock</a>
             {/if}
             {#if $page.route.id !== '/(protected)/shop'}
-                <a href="/shop" class:active={$page.route.id === '/(protected)/shop'}>Shop</a>
+                <a href="/shop">Shop</a>
             {/if}
             
+            <!-- Link admin -->
             {#if data.user?.role === 'admin'}
                 {#if $page.route.id !== '/(protected)/admin'}
-                    <a href="/admin" class:active={$page.route.id?.startsWith('/(protected)/admin')}>Admin</a>
+                    <a href="/admin">Gestione Prodotti</a>
                 {/if}
                 {#if $page.route.id !== '/(protected)/admin/payment'}
-                     <a href="/admin/payment" class:active={$page.route.id === '/(protected)/admin/payment'}>Pagamenti</a>
+                     <a href="/admin/payment">Pagamenti</a>
+                {/if}
+                {#if $page.route.id !== '/(protected)/admin/inbox'}
+                    <a href="/admin/inbox">Posta in Arrivo</a>
                 {/if}
             {/if}
         </div>
@@ -48,6 +57,10 @@
                 </button>
                 {#if showMenu}
                     <ul class="dropdown" transition:slide={{ duration: 200 }}>
+                        <!-- NUOVO LINK AGGIUNTO QUI -->
+                        {#if data.user?.role !== 'admin'}
+                            <li><a href="/contact">Contatta Admin</a></li>
+                        {/if}
                         <li><a href="/settings">Impostazioni</a></li>
                         <li>
                             <form method="POST" action="/logout" style="margin:0;">
@@ -99,7 +112,7 @@
         border-bottom: 2px solid transparent;
         transition: color 0.2s, border-color 0.2s;
     }
-    .nav-links a:hover, .nav-links a.active {
+    .nav-links a:hover{
         color: #8a2be2;
         border-bottom-color: #8a2be2;
     }
@@ -118,9 +131,6 @@
         font-size: 0.9rem;
         color: #4a5568;
         white-space: nowrap;
-    }
-    .payment-display .icon {
-        font-size: 1.1rem;
     }
     .profile-menu {
         position: relative;
@@ -146,12 +156,13 @@
         padding: 0.5rem 0;
         width: 180px;
         z-index: 10;
+        overflow: hidden;
     }
     .dropdown li a, .logout-btn {
         display: block;
         width: 100%;
         text-align: left;
-        padding: 0.75rem 1rem;
+        padding: 0.75rem 1.5rem;
         text-decoration: none;
         color: #333;
         background: none;

@@ -34,7 +34,6 @@
 </div>
 
 <style>
-    /* Stili CSS invariati */
     .auth-container {
         display: flex;
         justify-content: center;

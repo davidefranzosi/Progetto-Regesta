@@ -2,6 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 
 export const actions = {
     default: async ({ cookies, request }) => {
+        //Ottiene i dati dal form
         const data = await request.formData();
         const username = data.get('username');
         const password = data.get('password');
@@ -11,7 +12,7 @@ export const actions = {
         }
 
         try {
-            console.log(`Tentativo di login per l'utente: ${username}...`);
+            //Richiama la rotta dal Backend
             const response = await fetch('http://localhost:3000/api/auth/login', {
                 method: 'POST',
                 headers: {

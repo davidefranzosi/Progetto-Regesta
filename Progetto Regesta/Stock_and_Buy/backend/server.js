@@ -17,6 +17,7 @@ const PORT = process.env.PORT || 3000;
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.use('/api/auth', authRoutes);
 
 // Middleware di autenticazione
 const authMiddleware = (req, res, next) => {
@@ -32,8 +33,7 @@ const authMiddleware = (req, res, next) => {
 };
 
 // Rotte
-app.use('/api/auth', authRoutes);
-
+// GET /api/users/me - mostra la pagina delle informazioni utente
 app.get('/api/users/me', authMiddleware, async (req, res) => {
     try {
         const user = await User.findById(req.user.id)
@@ -50,6 +50,7 @@ app.get('/api/users/me', authMiddleware, async (req, res) => {
     }
 });
 
+// GET /api/computers - rotta per mostrare i computer nella pagina admin e stock
 app.get('/api/computers', authMiddleware, async (req, res) => {
     try {
         const computers = await Computer.find({ companyIdentifier: req.user.companyIdentifier });
@@ -59,6 +60,7 @@ app.get('/api/computers', authMiddleware, async (req, res) => {
     }
 });
 
+// POST /api/computers - rotta per la creazione di un nuovo computer nel DB
 app.post('/api/computers', authMiddleware, async (req, res) => {
     if (req.user.role !== 'admin') {
         console.log('Bloccato: l\'utente non è un admin.');
@@ -75,11 +77,11 @@ app.post('/api/computers', authMiddleware, async (req, res) => {
         
         res.status(201).json(newComputer);
     } catch (err) {
-        console.error('!!! ERRORE DURANTE IL SALVATAGGIO DEL PC NEL DB:', err.message);
         res.status(400).json({ message: `Errore di validazione: ${err.message}` });
     }
 });
 
+// DELETE /api/computers/:id - rotta per rimuovere un computer del DB
 app.delete('/api/computers/:id', authMiddleware, async (req, res) => {
     try {
         const computer = await Computer.findOneAndDelete({ 
@@ -93,33 +95,25 @@ app.delete('/api/computers/:id', authMiddleware, async (req, res) => {
     }
 });
 
+// PATCH rotta con 2 funzioni:
+//Funzione 1: rotta per effettuare un acquisto e inserire il record nel DB
+//Funzione 2: rotta per effettuare delle modifiche della quantità di un computer nel DB
 app.patch('/api/computers/:id', authMiddleware, async (req, res) => {
-    console.log('\n--- RICHIESTA PATCH A /api/computers/:id ---');
-    console.log('Dati ricevuti (req.body):', JSON.stringify(req.body, null, 2));
-
     try {
         if (req.body && req.body.purchaseDetails) {
-            console.log('✅ Rilevata richiesta di acquisto.');
             const { quantityToPurchase, providerName, totalPrice } = req.body.purchaseDetails;
-            
-            console.log(`Aggiornamento quantità per PC ID: ${req.params.id}. Aggiungo: ${quantityToPurchase}`);
             const computer = await Computer.findOneAndUpdate(
                 { _id: req.params.id, companyIdentifier: req.user.companyIdentifier },
                 { $inc: { quantity: quantityToPurchase } },
                 { new: true }
             );
-
             if (!computer) {
-                console.error('!!! Computer non trovato o non appartenente all\'azienda.');
                 return res.status(404).json({ message: 'Computer non trovato o non appartenente alla tua azienda.' });
             }
-
             const company = await Company.findOne({ companyIdentifier: req.user.companyIdentifier });
             if (!company) {
-                 console.error('!!! Azienda associata non trovata.');
                 return res.status(404).json({ message: 'Azienda associata non trovata.' });
             }
-
             const newPurchase = new Purchase({
                 user: req.user.id,
                 company: company._id,
@@ -129,53 +123,36 @@ app.patch('/api/computers/:id', authMiddleware, async (req, res) => {
                 totalPrice: totalPrice
             });
             await newPurchase.save();
-            console.log('✅ Record di acquisto salvato con successo.');
-
             return res.json({ message: 'Acquisto completato e registrato con successo!', computer });
-
         } else {
-            console.log('ℹ️ Rilevata richiesta di modifica generica (da pannello admin).');
             const computer = await Computer.findOneAndUpdate(
                 { _id: req.params.id, companyIdentifier: req.user.companyIdentifier },
                 req.body,
                 { new: true, runValidators: true }
             );
             if (!computer) {
-                 console.error('!!! Computer non trovato o non appartenente all\'azienda per la modifica.');
                 return res.status(404).json({ message: 'Computer non trovato o non appartenente alla tua azienda.' });
             }
             res.json(computer);
         }
-
     } catch (err) {
-        console.error("!!! Errore durante l'aggiornamento del computer:", err);
         res.status(400).json({ message: err.message });
     }
 });
 
+// GET /api/purchases - rotta per visualizzare tutti gli acquisti effettuati
 app.get('/api/purchases', authMiddleware, async (req, res) => {
-    console.log('\n--- TENTATIVO DI RECUPERO STORICO ACQUISTI ---');
     try {
-        console.log('Recupero azienda per l\'utente:', req.user.username);
         const company = await Company.findOne({ companyIdentifier: req.user.companyIdentifier });
-        
         if (!company) {
-            console.error('!!! Azienda non trovata per companyIdentifier:', req.user.companyIdentifier);
             return res.status(404).json({ message: 'Azienda non trovata.' });
         }
-        console.log('Azienda trovata con ID:', company._id);
-
-        console.log('Recupero acquisti per l\'ID azienda...');
         const purchases = await Purchase.find({ company: company._id })
             .populate('user', 'username')
             .populate('computer', 'brand model')
             .sort({ createdAt: -1 });
-        
-        console.log(`Trovati ${purchases.length} acquisti.`);
         res.json(purchases);
-
     } catch (err) {
-        console.error('!!! ERRORE CRITICO nel recuperare lo storico acquisti:', err);
         res.status(500).json({ message: 'Errore nel recuperare lo storico acquisti.' });
     }
 });
@@ -187,7 +164,6 @@ app.get('/api/purchases', authMiddleware, async (req, res) => {
 // GET /api/company - Recupera i dati dell'azienda dell'utente loggato
 app.get('/api/company', authMiddleware, async (req, res) => {
     try {
-        // Cerca l'azienda usando l'identificativo presente nel token dell'utente
         const company = await Company.findOne({ companyIdentifier: req.user.companyIdentifier });
         if (!company) {
             return res.status(404).json({ message: 'Azienda non trovata.' });
@@ -249,40 +225,26 @@ app.patch('/api/company/payment', authMiddleware, async (req, res) => {
     }
 });
 
+// POST /api/messages - rotta per l'invio di un messaggio all'amministratore e salva il record nel DB
 app.post('/api/messages', authMiddleware, async (req, res) => {
     const { subject, body } = req.body;
-
-    console.log('\n--- TENTATIVO INVIO MESSAGGIO ---');
-    console.log('Dati ricevuti:', { subject, body });
-    console.log('Utente mittente:', req.user);
-
     if (!subject || !body) {
         return res.status(400).json({ message: 'Oggetto e corpo del messaggio sono obbligatori.' });
     }
     try {
         const company = await Company.findOne({ companyIdentifier: req.user.companyIdentifier });
         if (!company) {
-            console.error('!!! Azienda non trovata per l\'utente.');
             return res.status(404).json({ message: 'Azienda non trovata.' });
         }
-
-        console.log('Azienda trovata con ID:', company._id);
-
         const newMessage = new Message({
             sender: req.user.id,
             company: company._id,
             subject,
             body
         });
-
-        console.log('Tentativo di salvataggio del nuovo messaggio nel DB...');
         await newMessage.save();
-        console.log('✅ Messaggio salvato con successo.');
-
         res.status(201).json({ message: 'Messaggio inviato con successo.' });
     } catch (err) {
-        // Log dell'errore specifico
-        console.error('!!! ERRORE CRITICO DURANTE L\'INVIO DEL MESSAGGIO:', err);
         res.status(500).json({ message: 'Errore del server durante l\'invio del messaggio.' });
     }
 });

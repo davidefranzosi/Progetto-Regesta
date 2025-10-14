@@ -28,6 +28,8 @@
     </div>
 </div>
 
+
+<!-- CSS -->
 <style>
     .settings-container {
         max-width: 800px;

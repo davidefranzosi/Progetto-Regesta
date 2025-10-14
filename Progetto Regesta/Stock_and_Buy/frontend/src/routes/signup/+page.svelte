@@ -56,6 +56,8 @@
     </div>
 </div>
 
+
+<!-- CSS -->
 <style>
     .auth-container {
         display: flex;

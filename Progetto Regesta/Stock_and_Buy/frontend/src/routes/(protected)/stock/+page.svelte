@@ -47,6 +47,7 @@
   {/if}
 </div>
 
+<!-- CSS -->
 <style>
   .container {
     max-width: 1000px;

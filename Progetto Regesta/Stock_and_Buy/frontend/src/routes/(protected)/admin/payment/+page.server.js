@@ -8,6 +8,7 @@ export async function load({ cookies, fetch }) {
     let loadError = null;
 
     try {
+        //Richiamo rotta dal backend per visualizzare le informazioni dell'azienda
         const companyRes = await fetch('http://localhost:3000/api/company', {
             headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -15,7 +16,7 @@ export async function load({ cookies, fetch }) {
             throw new Error('Impossibile caricare i dati aziendali.');
         }
         companyData = await companyRes.json();
-
+        //Richiamo rotta dal backend per visualizzare gli acquisti
         const purchasesRes = await fetch('http://localhost:3000/api/purchases', {
             headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -55,6 +56,7 @@ export const actions = {
         }
 
         try {
+            //Richiamo rotta dal Backend per modificare il metodo di pagamento
             const response = await fetch('http://localhost:3000/api/company/payment', {
                 method: 'PATCH',
                 headers: {
@@ -65,7 +67,6 @@ export const actions = {
             });
             
             if (!response.ok) {
-                // Se la risposta è un errore, estrai il messaggio specifico dal backend
                 const errorData = await response.json();
                 return fail(response.status, { error: errorData.message || 'Errore del server durante l\'aggiornamento.' });
             }

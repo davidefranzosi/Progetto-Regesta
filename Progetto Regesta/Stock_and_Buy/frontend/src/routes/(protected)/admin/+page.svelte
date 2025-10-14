@@ -8,7 +8,7 @@
 <svelte:head>
   <title>Pannello Admin</title>
 </svelte:head>
-
+<!-- Sezione creazione computer -->
 <div class="container">
   <header class="page-header">
     <h1 class="big_header">Pannello di Amministrazione</h1>
@@ -62,6 +62,7 @@
     </form>
   </section>
 
+  <!--Sezione dello stock-->
   <section class="card">
     <h2>Stock Attuale</h2>
     {#if data.error}
@@ -113,6 +114,7 @@
   </section>
 </div>
 
+<!-- CSS -->
 <style>
   .container {
     max-width: 1200px;

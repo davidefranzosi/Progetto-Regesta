@@ -7,6 +7,7 @@ export async function load({ cookies, locals }) {
     if (user?.role === 'admin') {
         const token = cookies.get('session');
         try {
+            //Richiamo della rotta dal Backend per recuperare le infrmazioni dell'azienda
             const response = await fetch('http://localhost:3000/api/company', {
                 headers: { 'Authorization': `Bearer ${token}` }
             });

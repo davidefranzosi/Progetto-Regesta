@@ -8,6 +8,7 @@ export async function load({ cookies, fetch }) {
     if (!token) throw redirect(303, '/login');
 
     try {
+        //Richiamo rotta dal Backend per recuperare i computer dal DB
         const response = await fetch('http://localhost:3000/api/computers', {
             headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -26,7 +27,7 @@ export const actions = {
     create: async ({ request, cookies }) => {
         const token = cookies.get('session');
         const data = await request.formData();
-        
+        //Recuper dati dal Form
         const computerData = {
             type: data.get('type'),
             brand: data.get('brand'),
@@ -55,6 +56,7 @@ export const actions = {
         }
 
         try {
+            //Richiamo della rotta dal Backend per la creazione di un nuovo computer
             const response = await fetch('http://localhost:3000/api/computers', {
                 method: 'POST',
                 headers: {
@@ -82,6 +84,7 @@ export const actions = {
             return fail(400, { deleteError: true, message: 'ID mancante' });
         }
         try {
+            //Richiamo della rotta dal Backend per la rimozione di un computer dal DB
             const response = await fetch(`http://localhost:3000/api/computers/${id}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${token}` }

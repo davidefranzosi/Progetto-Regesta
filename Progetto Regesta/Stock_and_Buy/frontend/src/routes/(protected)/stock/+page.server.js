@@ -9,10 +9,10 @@ export async function load({ cookies }) {
     }
 
     try {
+        //Richiama la rotta dal Backend per mostrare tutti i pc nella pagina dello stock
         const response = await fetch('http://localhost:3000/api/computers', {
             method: 'GET',
             headers: {
-                // Questa riga è FONDAMENTALE. Invia il token al backend per l'autenticazione.
                 'Authorization': `Bearer ${token}`
             }
         });
@@ -25,7 +25,6 @@ export async function load({ cookies }) {
         return { computers };
 
     } catch (err) {
-        console.error("Errore nel caricare i dati dei computer per lo stock:", err);
         return { computers: [], error: `Impossibile caricare i computer: ${err.message}` };
     }
 }

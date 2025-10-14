@@ -5,6 +5,7 @@ export async function load({ cookies }) {
     const token = cookies.get('session');
 
     try {
+        //Richiamo della rotta dal backend per mostrare i dati dell'utente
         const response = await fetch('http://localhost:3000/api/users/me', {
             headers: {
                 'Authorization': `Bearer ${token}`

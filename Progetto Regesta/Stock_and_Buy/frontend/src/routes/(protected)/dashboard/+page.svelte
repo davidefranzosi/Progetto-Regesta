@@ -35,6 +35,7 @@
     </div>
 </div>
 
+<!-- CSS -->
 <style>
     .dashboard-container {
         max-width: 900px;

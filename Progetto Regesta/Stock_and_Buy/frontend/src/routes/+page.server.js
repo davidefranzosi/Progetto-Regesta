@@ -1,3 +1,4 @@
+//pagina di redirect verso la pagina di login
 import { redirect } from '@sveltejs/kit';
 
 /** @type {import('./$types').PageServerLoad} */

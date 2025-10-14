@@ -36,6 +36,8 @@
     </div>
 </div>
 
+
+<!-- CSS -->
 <style>
     .container { max-width: 1200px; margin: 0 auto; padding: 1rem; font-family: sans-serif; }
     .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem; }

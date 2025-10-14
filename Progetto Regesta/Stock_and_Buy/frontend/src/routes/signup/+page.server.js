@@ -4,7 +4,7 @@ import { fail, redirect } from '@sveltejs/kit';
 export const actions = {
     default: async ({ request }) => {
         const formData = await request.formData();
-        
+        // Recupera i dati dal form e crea il payload per la creazione dell'utente nel DB
         const payload = {
             username: formData.get('username'),
             email: formData.get('email'),
@@ -19,6 +19,7 @@ export const actions = {
         }
 
         try {
+            //Richiamo della Rotta nel Backend e creazione dell'utente nel DB
             const response = await fetch('http://localhost:3000/api/auth/signup', {
                 method: 'POST',
                 headers: {

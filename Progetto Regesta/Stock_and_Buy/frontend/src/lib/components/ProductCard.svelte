@@ -11,6 +11,7 @@
     let quantity = 1;
     let selectedProviderId = null;
 
+    // Funzione per calcolare il prezzo dei computer dopo lo sconto
     function calculateFinalPrice(basePrice, qty, provider) {
         const total = basePrice * qty;
         const sortedDiscounts = (provider.discounts || []).sort((a, b) => b.threshold - a.threshold);
@@ -35,7 +36,7 @@
         selectedProviderId = bestDeal.provider.name;
     }
 </script>
-
+<!-- pagina dello shop con computer reattivi --> 
 <div class="card">
     <div class="card-header">
         <h3>{computer.brand} {computer.model}</h3>

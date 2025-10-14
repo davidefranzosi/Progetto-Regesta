@@ -12,6 +12,7 @@
     }
 </script>
 
+<!-- Layout per la Navbar in ogni pagina protetta -->
 <header>
     <nav>
         <a href="/dashboard" class="logo">Stock and Buy</a>
@@ -78,6 +79,8 @@
     <slot />
 </main>
 
+
+<!-- CSS -->
 <style>
     header {
         background-color: #fff;

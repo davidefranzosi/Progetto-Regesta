@@ -4,6 +4,8 @@ import { fail } from '@sveltejs/kit';
 export async function load({ cookies, fetch }) {
     const token = cookies.get('session');
     
+
+    //Provviders inseriti staticamente
     const providers = [
         { 
             name: 'Provider A', 
@@ -29,6 +31,7 @@ export async function load({ cookies, fetch }) {
     ];
 
     try {
+        //Richiamo della rotta per mostrare i computer nello shop
         const response = await fetch('http://localhost:3000/api/computers', {
             headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -65,6 +68,7 @@ export const actions = {
         };
 
         try {
+            //Richiamo della rotta dal Backend per l'acquisto del computer selezionato
             const response = await fetch(`http://localhost:3000/api/computers/${computerId}`, {
                 method: 'PATCH',
                 headers: {

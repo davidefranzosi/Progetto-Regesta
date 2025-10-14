@@ -4,6 +4,7 @@ import { fail } from '@sveltejs/kit';
 export async function load({ cookies, fetch }) {
     const token = cookies.get('session');
     try {
+        //Richiamo della rotta dal backend per recuperare tutti i messaggi
         const response = await fetch('http://localhost:3000/api/messages', {
             headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -24,11 +25,11 @@ export const actions = {
         const messageId = formData.get('messageId');
 
         try {
+            //Richiamo rotta dal Backend per segnare i messaggi come letti
             await fetch(`http://localhost:3000/api/messages/${messageId}/read`, {
                 method: 'PATCH',
                 headers: { 'Authorization': `Bearer ${token}` }
             });
-            // Non è necessario gestire la risposta, SvelteKit invaliderà i dati
         } catch (err) {
             return fail(500, { error: 'Impossibile aggiornare il messaggio.' });
         }

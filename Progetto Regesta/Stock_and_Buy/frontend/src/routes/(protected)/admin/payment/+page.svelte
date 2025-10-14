@@ -13,7 +13,7 @@
 
 <div class="payment-container">
     <h1>Gestione Finanziaria Aziendale</h1>
-    
+    <!--Form per modificare il metodo di pagamento-->
     <div class="card">
         <h2>Metodo di Pagamento Predefinito</h2>
         <form method="POST" action="?/updatePaymentMethod">
@@ -57,7 +57,8 @@
             {/if}
         </form>
     </div>
-
+    
+    <!--Storico acquisti-->
     <div class="card">
         <h2>Storico Acquisti</h2>
         {#if data.purchases && data.purchases.length > 0}
@@ -101,6 +102,7 @@
     </div>
 </div>
 
+<!-- CSS -->
 <style>
     .payment-container {
         max-width: 900px;

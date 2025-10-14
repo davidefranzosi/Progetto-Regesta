@@ -13,6 +13,7 @@ export const actions = {
         }
 
         try {
+            //Richiamo della rotta dal Backend per inviare un messaggio all'amministratore
             const response = await fetch('http://localhost:3000/api/messages', {
                 method: 'POST',
                 headers: {

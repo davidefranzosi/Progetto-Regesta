@@ -5,6 +5,7 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const Company = require('../models/Company');
 
+// POST /api/auth/signup rotta per la registrazione di un nuovo utente e aggiungerlo al DB
 router.post('/signup', async (req, res) => {
     const { username, email, password, company: companyName, companyIdentifier, adminSecretKey } = req.body;
 
@@ -12,15 +13,15 @@ router.post('/signup', async (req, res) => {
         if (await User.findOne({ $or: [{ username }, { email }] })) {
             return res.status(400).json({ message: 'Username o email già esistenti.' });
         }
-
-        const role = (adminSecretKey === "ADMINLOGKEY") ? 'admin' : 'user';
+        // Controllo per definire un utente come Admin
+        const role = (adminSecretKey === process.env.adminSecretKey) ? 'admin' : 'user';
         let company = await Company.findOne({ companyIdentifier });
-
+        //Controllo per non creare doppioni di amministratori
         if (role === 'admin') {
             if (company) {
                 return res.status(400).json({ message: 'Un admin per questa azienda esiste già.' });
             }
-            
+            //Creazione nuova azienda
             const newCompany = new Company({ name: companyName, companyIdentifier });
             company = await newCompany.save();
         } else {
@@ -31,8 +32,7 @@ router.post('/signup', async (req, res) => {
                 return res.status(400).json({ message: 'Il nome dell\'azienda non corrisponde a quello associato al codice fornito.' });
             }
         }
-
-       
+        //Creazione utente
         const user = new User({
             username,
             email,
@@ -40,7 +40,7 @@ router.post('/signup', async (req, res) => {
             role,
             company: company._id 
         });
-
+        //Criptazione password
         const salt = await bcrypt.genSalt(10);
         user.password = await bcrypt.hash(password, salt);
         await user.save();
@@ -53,7 +53,7 @@ router.post('/signup', async (req, res) => {
     }
 });
 
-
+// POST /api/auth/login rotta per il login di un utente esistente nel DB
 router.post('/login', async (req, res) => {
     const { username, password } = req.body;
     try {
@@ -75,7 +75,7 @@ router.post('/login', async (req, res) => {
                 companyIdentifier: user.company.companyIdentifier
             }
         };
-
+        //Controllo del JWT
         jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '8h' }, (err, token) => {
             if (err) throw err;
             res.json({ token });
